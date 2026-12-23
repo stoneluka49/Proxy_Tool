@@ -45,6 +45,13 @@ DOMAIN-SUFFIX,byteoversea.com,REJECT
 DOMAIN-SUFFIX,byteimg.com,REJECT
 DOMAIN-SUFFIX,ibytedtos.com,REJECT
 DOMAIN-SUFFIX,isnssdk.com,REJECT
+DOMAIN,mon.zijieapi.com,REJECT
+DOMAIN,log.zijieapi.com,REJECT
+DOMAIN-SUFFIX,volceapplog.com,REJECT
+DOMAIN-SUFFIX,ctobsnssdk.com,REJECT
+DOMAIN,apmplus.volces.com,REJECT
+DOMAIN,lamps-api.hoorahgo.com,REJECT
+
 
 # 腾讯优量汇 / 广点通 (GDT) / 微信/虎牙
 DOMAIN-SUFFIX,e.qq.com,REJECT
