@@ -1,1 +1,26 @@
+# ----- Firebase Analytics / Crash Reporting -----
+DOMAIN-SUFFIX,firebaselogging.googleapis.com,REJECT
+DOMAIN-SUFFIX,crashlytics.com,REJECT
+DOMAIN-SUFFIX,crashlyticsreports-pa.googleapis.com,REJECT
 
+# ----- Telemetry / Logging -----
+DOMAIN-KEYWORD,telemetry,REJECT
+DOMAIN-KEYWORD,analytics,REJECT
+DOMAIN-KEYWORD,tracking,REJECT
+DOMAIN-KEYWORD,app-measurement,REJECT
+DOMAIN-KEYWORD,crashlytics,REJECT
+DOMAIN-KEYWORD,app-log,REJECT
+DOMAIN-KEYWORD,ios-log,REJECT
+DOMAIN-KEYWORD,pc-log,REJECT
+
+IP-CIDR,0.0.0.1/32,REJECT,no-resolve
+IP-CIDR,109.123.233.251/32,REJECT,no-resolve
+IP-CIDR,157.148.47.204/32,REJECT,no-resolve
+IP-CIDR,185.193.38.148/32,REJECT,no-resolve
+IP-CIDR,219.143.187.136/32,REJECT,no-resolve
+IP-CIDR,34.215.155.61/32,REJECT,no-resolve
+IP-CIDR,35.194.26.233/32,REJECT,no-resolve
+IP-CIDR,35.239.57.233/32,REJECT,no-resolve
+IP-CIDR,44.228.85.26/32,REJECT,no-resolve
+IP-CIDR,45.32.105.134/32,REJECT,no-resolve
+IP-CIDR,77.162.125.199/32,REJECT,no-resolve
