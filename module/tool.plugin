@@ -21,10 +21,10 @@ request if ${url} ~= /^https?:\/\/list-app-m\.i4\.cn\/getopfstadinfo\.xhtml/i th
 response if ${url} ~= /^https:\/\/missav\.ws\/(?!(?:pop|build|cdn-cgi|api|img|fonts|js)(?:\/|\?|$))[^?]*$/i then script("https://proxy.stoneluka.asia/script/MISSAV/response.js") with tag="MissAV去弹窗", requires_body=true
 
 # > PIXIV论坛@ddgksf2013
-response if ${url} ~= /^https?:\/\/oauth\.secure\.pixiv\.net\/(auth\/token)/i then script("https://github.com/ddgksf2013/Scripts/raw/master/pixivAds.js") with tag="pixivAds", requires_body=true
+response if ${url} ~= /^https?:\/\/oauth\.secure\.pixiv\.net\/(auth\/token)/i then script("https://proxy.stoneluka.asia/script/PIXIV/pixiv.js") with tag="pixivAds", requires_body=true
 
 # > ADguard 高级权限 --author=@chxm1023
-response if ${url} ~= /^https?:\/\/mobile-api\.adguard\.org\/api\/.+\/ios_validate_receipt\/(.*?)/i then script("https://raw.githubusercontent.com/chxm1023/Rewrite/main/AdGuard.js") with tag="AdGuard", requires_body=true
+response if ${url} ~= /^https?:\/\/mobile-api\.adguard\.org\/api\/.+\/ios_validate_receipt\/(.*?)/i then script("https://proxy.stoneluka.asia/script/AdGuard/AdGuard.js") with tag="AdGuard", requires_body=true
 
 [MITM]
 hostname = missav.ws,mobile-api.adguard.org,list-app-m.i4.cn,oauth.secure.pixiv.net,flowplus.meituan.net
