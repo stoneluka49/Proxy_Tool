@@ -1,42 +1,14 @@
+# === Gemini 核心网页与 App ===
+DOMAIN,gemini.google.com,Gemini
+DOMAIN-SUFFIX,gemini.google.com,Gemini
+DOMAIN-SUFFIX,bard.google.com,Gemini
+DOMAIN-SUFFIX,proactivebackend-pa.googleapis.com,Gemini
 
-# ==========================================
-# Google Gemini - Loon Rules
-# Description: Gemini / AI Studio / Gemini API
-# Policy: PROXY
-# ==========================================
+# === Google AI Studio 与开发者 API ===
+DOMAIN-SUFFIX,aistudio.google.com,Gemini
+DOMAIN-SUFFIX,ai.google.dev,Gemini
+DOMAIN-SUFFIX,generativelanguage.googleapis.com,Gemini
+DOMAIN-SUFFIX,makersuite.google.com,Gemini
 
-# ----- Gemini Web -----
-DOMAIN-SUFFIX,gemini.google.com,PROXY
-DOMAIN-SUFFIX,gemini.google,PROXY
-DOMAIN-SUFFIX,bard.google.com,PROXY
-
-# ----- Gemini API -----
-DOMAIN,generativelanguage.googleapis.com,PROXY
-DOMAIN,geller-pa.googleapis.com,PROXY
-DOMAIN,proactivebackend-pa.googleapis.com,PROXY
-DOMAIN,aisandbox-pa.googleapis.com,PROXY
-DOMAIN,robinfrontend-pa.googleapis.com,PROXY
-DOMAIN,aida.googleapis.com,PROXY
-
-# ----- Gemini Backend -----
-DOMAIN,geminiweb-pa.clients6.google.com,PROXY
-DOMAIN,alkalimakersuite-pa.clients6.google.com,PROXY
-DOMAIN,webchannel-alkalimakersuite-pa.clients6.google.com,PROXY
-DOMAIN,alkalicore-pa.clients6.google.com,PROXY
-
-# ----- Google AI Studio -----
-DOMAIN,aistudio.google.com,PROXY
-DOMAIN,makersuite.google.com,PROXY
-DOMAIN,ai.google.dev,PROXY
-DOMAIN-SUFFIX,generativeai.google,PROXY
-
-# ----- Gemini / DeepMind -----
-DOMAIN-SUFFIX,deepmind.com,PROXY
-DOMAIN-SUFFIX,deepmind.google,PROXY
-
-# ----- Google AI Supporting Services -----
-DOMAIN,apis.google.com,PROXY
-DOMAIN,ogs.google.com,PROXY
-DOMAIN,waa-pa.clients6.google.com,PROXY
-
-# ----- END -----
+# === iOS/macOS 客户端 User-Agent（可选） ===
+USER-AGENT,Gemini*,Gemini
