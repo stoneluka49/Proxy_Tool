@@ -60,8 +60,12 @@ DOMAIN-SUFFIX, wikipedia.org, PROXY
 
 DOMAIN-SUFFIX, kelee.one, PROXY
 DOMAIN-SUFFIX, nsloon.app, PROXY
+DOMAIN, proxy.stoneluka.asia, PROXY
 
 # ==================== 5. AV相关域名 ====================
 
 DOMAIN-SUFFIX, missav.ws, PROXY
 DOMAIN-SUFFIX, jable.tv, PROXY
+
+# ==================== 6. CloudFlare相关域名(临时添加） ====================
+DOMAIN-SUFFIX,pages.dev
