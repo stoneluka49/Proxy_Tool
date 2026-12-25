@@ -1,4 +1,5 @@
-
+#rules:
+  # 按照逻辑匹配域名后缀
 DOMAIN-SUFFIX,fast.com
 DOMAIN-SUFFIX,ooklaserver.net
 DOMAIN-SUFFIX,speed.cloudflare.com
