@@ -18,7 +18,7 @@ request if ${url} ~= /^https?:\/\/list-app-m\.i4\.cn\/getopfstadinfo\.xhtml/i th
 
 [Script]
 # 在视频页 <head> 后注入:让 window.open 失效,并伪装成"窗口已关闭"
-response if ${url} ~= /^https:\/\/missav\.ws\/(?!(?:pop|build|cdn-cgi|api|img|fonts|js)(?:\/|\?|$))[^?]*$/i then script("https://raw.githubusercontent.com/stoneluka49/Proxy_Tool/refs/heads/main/Script%20/MISSAV/response.js") with tag="MissAV去弹窗", requires_body=true
+response if ${url} ~= /^https:\/\/missav\.ws\/(?!(?:pop|build|cdn-cgi|api|img|fonts|js)(?:\/|\?|$))[^?]*$/i then script("https://proxy.stoneluka.asia/script/MISSAV/response.js") with tag="MissAV去弹窗", requires_body=true
 
 # > PIXIV论坛@ddgksf2013
 response if ${url} ~= /^https?:\/\/oauth\.secure\.pixiv\.net\/(auth\/token)/i then script("https://github.com/ddgksf2013/Scripts/raw/master/pixivAds.js") with tag="pixivAds", requires_body=true
