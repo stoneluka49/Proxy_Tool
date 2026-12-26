@@ -9,3 +9,5 @@
 
 [Script]
 generic script-path=https://proxy.stoneluka.asia/script/IPTEST/iptest.js, timeout=15, tag=节点质量查询,img-url=globe.asia.australia.system
+generic script-path=https://proxy.stoneluka.asia/script/IPTEST/node-block-check.js, tag=节点阻断查询, timeout=40, img-url=shield.lefthalf.filled.system
+generic script-path=https://proxy.stoneluka.asia/script/IPTEST/node-unlock-check.js, tag=节点解锁查询, timeout=30, img-url=play.circle.system
