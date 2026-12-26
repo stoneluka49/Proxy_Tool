@@ -1,1 +1,69 @@
+/*
+ * Loon 节点阻断查询（generic）
+ * 原理：用 Globalping 分别从中国大陆和海外探针对节点的 地址:端口 做 TCP 拨测
+ */
+const API = "https://api.globalping.io/v1/measurements";
+const params = (typeof $environment !== "undefined" && $environment.params) || {};
+const info = params.nodeInfo || {};
+const name = params.node || info.name || "未知节点";
 
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const done = html => $done({ title: "节点阻断查询", htmlMessage:
+  `<p style="text-align:center;font-family:-apple-system;font-size:15px"><br><b>${esc(name)}</b><br><br>${html}</p>` });
+
+function request(method, url, body) {
+  return new Promise((resolve, reject) => {
+    const opt = { url, node: "DIRECT", timeout: 8000, headers: { "Content-Type": "application/json" } };
+    if (body) opt.body = JSON.stringify(body);
+    $httpClient[method](opt, (err, resp, data) => {
+      if (err) return reject(new Error(err));
+      if (resp.status >= 300) return reject(new Error(`Globalping HTTP ${resp.status}：${String(data).slice(0, 150)}`));
+      try { resolve(JSON.parse(data)); } catch (e) { reject(new Error("返回数据解析失败")); }
+    });
+  });
+}
+
+async function probe(locations) {
+  const { id } = await request("post", API, {
+    type: "ping", target: info.address, locations,
+    measurementOptions: { packets: 3, protocol: "TCP", port: Number(info.port) }
+  });
+  let res;
+  for (let i = 0; i < 12; i++) {
+    await sleep(1500);
+    res = await request("get", `${API}/${id}`);
+    if (res.status !== "in-progress") break;
+  }
+  const list = (res.results || []).filter(x => x.result.status === "finished" && x.result.stats && x.result.stats.total > 0);
+  return {
+    total: list.length,
+    ok: list.filter(x => x.result.stats.rcv > 0).length,
+    lines: list.map(x => {
+      const s = x.result.stats;
+      return `${s.rcv > 0 ? "✅" : "❌"} ${esc(x.probe.city)} AS${x.probe.asn}　${s.rcv > 0 ? Math.round(s.avg) + " ms" : "超时"}`;
+    })
+  };
+}
+
+(async () => {
+  if (!info.address || !info.port) return done("未取得节点地址/端口。<br>请在节点上长按运行，并更新 Loon。");
+  const type = String(info.type || "");
+  if (/hysteria|tuic|wireguard/i.test(type)) return done(`${esc(type)} 走 UDP，TCP 拨测无法判断是否阻断。`);
+  try {
+    const [cn, abroad] = await Promise.all([
+      probe([{ country: "CN", limit: 6 }]),
+      probe([{ country: "JP", limit: 1 }, { country: "US", limit: 1 }, { country: "SG", limit: 1 }, { country: "DE", limit: 1 }])
+    ]);
+    let verdict;
+    if (!cn.total || !abroad.total) verdict = "⚪️ 探针数据不足，无法判断";
+    else if (cn.ok === 0 && abroad.ok === 0) verdict = "⚫️ 国内外都不通：服务器宕机、端口未开或防火墙拦截";
+    else if (cn.ok === 0) verdict = "🔴 疑似被阻断：海外可达，大陆全部超时";
+    else if (abroad.ok > 0 && cn.ok / cn.total < 0.5) verdict = "🟡 部分地区/运营商不通";
+    else if (abroad.ok === 0) verdict = "🟡 大陆可达、海外不通（可能限制了来源地区）";
+    else verdict = "🟢 未发现 TCP 阻断";
+    done(`<b>${verdict}</b><br><br>大陆 ${cn.ok}/${cn.total}<br>${cn.lines.join("<br>")}<br><br>海外 ${abroad.ok}/${abroad.total}<br>${abroad.lines.join("<br>")}`);
+  } catch (e) {
+    done(`查询失败：${esc(e.message)}`);
+  }
+})();
