@@ -56,19 +56,25 @@ async function youtube() {
   return /ad-free/i.test(r.body) ? yes(region) : unknown(region);
 }
 
+// 三个地址分别请求，某一个连不上不影响其余结果
 async function chatgpt() {
-  const [web, app, trace] = await Promise.all([
-    get("https://api.openai.com/compliance/cookie_requirements", { headers: { "User-Agent": UA, "Authorization": "Bearer null" } }),
-    get("https://ios.chat.openai.com/"),
-    get("https://chatgpt.com/cdn-cgi/trace")
-  ]);
-  const region = pick(trace.body, /loc=(\w+)/);
-  const webBad = /unsupported_country/i.test(web.body);
-  const appBad = /VPN|unsupported_country/i.test(app.body);
-  if (webBad && appBad) return no();
-  if (webBad) return "🟡 仅 App（" + region + "）";
-  if (appBad) return "🟡 仅网页（" + region + "）";
-  return region ? yes(region) : unknown();
+  const safe = (url, extra) => get(url, extra).catch(() => null);
+  const trace = await safe("https://chatgpt.com/cdn-cgi/trace");
+  const web = await safe("https://api.openai.com/compliance/cookie_requirements", { headers: { "User-Agent": UA, "Authorization": "Bearer null" } });
+  const app = await safe("https://ios.chat.openai.com/");
+  if (!trace && !web && !app) throw new Error("Request timeout");
+
+  const region = trace ? pick(trace.body, /loc=(\w+)/) : "";
+  const tail = region ? `（${region}）` : "";
+  const webOk = web ? !/unsupported_country/i.test(web.body) : null;
+  const appOk = app ? !/VPN|unsupported_country/i.test(app.body) : null;
+  if (webOk === false && appOk === false) return no();
+  if (webOk && appOk) return yes(region);
+  if (webOk) return appOk === false ? "🟡 仅网页" + tail : "✅ 网页可用" + tail + "，App 未测出";
+  if (appOk) return webOk === false ? "🟡 仅 App" + tail : "✅ App 可用" + tail + "，网页未测出";
+  if (webOk === false) return "❌ 网页不可用，App 未测出";
+  if (appOk === false) return "❌ App 不可用，网页未测出";
+  return unknown(region);
 }
 
 async function claude() {
@@ -81,11 +87,14 @@ async function claude() {
   return unknown("HTTP " + r.status);
 }
 
+// 按 Gemini 识别到的国家/地区判断（不代表账号一定可用）
 async function gemini() {
   const r = await get("https://gemini.google.com/");
-  const region = pick(r.body, /,2,1,200,"([A-Z]{3})"/);
-  if (r.body.indexOf("45631641,null,true") > -1) return yes(region);
-  return unknown(region);
+  const code = pick(r.body, /,2,1,200,"([A-Z]{3})"/);
+  if (!code) return unknown("未识别到地区");
+  const short = { USA: "US", HKG: "HK", TWN: "TW", JPN: "JP", SGP: "SG", KOR: "KR", GBR: "GB", DEU: "DE", FRA: "FR", NLD: "NL", CAN: "CA", AUS: "AU", CHN: "CN", RUS: "RU", IRN: "IR", PRK: "KP" };
+  const region = short[code] || code;
+  return ["CHN", "RUS", "IRN", "PRK"].includes(code) ? no(`地区不支持 ${region}`) : `✅ 地区支持（${region}）`;
 }
 
 async function tiktok() {
