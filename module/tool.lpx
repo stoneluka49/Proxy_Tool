@@ -3,6 +3,7 @@
 #!desc = 移除 MissAV 网页弹窗广告、美团/爱思助手应用内广告，并解锁 AdGuard 高级功能与 Pixiv 论坛优化。
 #!author=chxm1023 + ddgksf2013 + stoneluka49
 #!date = 2026-10-13
+#!icon=https://proxy.stoneluka.asia/icons/apps/ad(2).png
 
 [Rule]
 
