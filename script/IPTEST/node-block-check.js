@@ -9,8 +9,43 @@ const name = params.node || info.name || "未知节点";
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// ---- 本机当前网络实测 ----
+let localHtml = "";
+function fetchVia(url, via) {
+  return new Promise(resolve => $httpClient.get({ url, node: via, timeout: 8000 },
+    (err, resp, data) => resolve(err ? null : { status: resp.status, body: String(data || "") })));
+}
+
+async function localTest() {
+  const me = await fetchVia("http://myip.ipip.net", "DIRECT");
+  const carrier = me && (me.body.match(/移动|联通|电信|广电|铁通/) || [])[0];
+  const isOk = r => !!r && r.status === 204;
+  let ok = isOk(await fetchVia("http://www.gstatic.com/generate_204", name));
+  if (!ok) ok = isOk(await fetchVia("http://cp.cloudflare.com/generate_204", name));
+
+  // 按节点记录各运营商最近一次结果，换网络后再跑即可对比
+  const key = `block-check:${info.address}:${info.port}`;
+  let history = {};
+  try { history = JSON.parse($persistentStore.read(key) || "{}"); } catch (e) {}
+  if (carrier) {
+    history[carrier] = { ok, time: Date.now() };
+    $persistentStore.write(JSON.stringify(history), key);
+  }
+  const rows = Object.keys(history).map(c => {
+    const h = history[c], t = new Date(h.time);
+    return `${h.ok ? "✅" : "❌"} ${c}　${t.getMonth() + 1}/${t.getDate()} ${t.getHours()}:${String(t.getMinutes()).padStart(2, "0")}`;
+  });
+  const good = Object.keys(history).filter(c => history[c].ok);
+  let hint = "";
+  if (!carrier) hint = "未识别出运营商（Wi‑Fi/流量是否为国内网络？），本次不记录";
+  else if (ok) hint = `${carrier}网络下节点可用`;
+  else if (good.length) hint = `${good.join("、")}可用而${carrier}不通：问题很可能在${carrier}到服务器的线路上`;
+  else hint = `${carrier}下不通；换另一个运营商再查一次才能对比`;
+  localHtml = `<b>本机实测：${hint}</b><br>${rows.join("<br>")}<br><br>`;
+}
+
 const done = html => $done({ title: "节点阻断查询", htmlMessage:
-  `<p style="text-align:center;font-family:-apple-system;font-size:15px"><br><b>${esc(name)}</b><br><br>${html}</p>` });
+  `<p style="text-align:center;font-family:-apple-system;font-size:15px"><br><b>${esc(name)}</b><br><br>${localHtml}${html}</p>` });
 
 // API 只负责下发和读取拨测任务，走哪条线路不影响探针结果，所以依次尝试
 const ROUTES = [["按分流规则", undefined], ["当前节点", name], ["直连", "DIRECT"]];
@@ -77,6 +112,7 @@ async function probe(locations) {
 
 (async () => {
   if (!info.address || !info.port) return done("未取得节点地址/端口。<br>请在节点上长按运行，并更新 Loon。");
+  await localTest();
   const type = String(info.type || "");
   if (/hysteria|tuic|wireguard/i.test(type)) return done(`${esc(type)} 走 UDP，TCP 拨测无法判断是否阻断。`);
   try {
