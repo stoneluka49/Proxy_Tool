@@ -8,15 +8,28 @@ const UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/6
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const pick = (s, re) => { const m = String(s || "").match(re); return m ? m[1] : ""; };
 
-function get(url, extra) {
+const START = Date.now();
+
+function once(url, extra) {
   return new Promise((resolve, reject) => {
-    const opt = Object.assign({ url, node, timeout: 8000, "auto-cookie": false,
+    const opt = Object.assign({ url, node, timeout: 10000, "auto-cookie": false,
       headers: { "User-Agent": UA, "Accept-Language": "en-US,en;q=0.9" } }, extra || {});
     $httpClient.get(opt, (err, resp, data) =>
-      err ? reject(new Error(err)) : resolve({ status: resp.status, headers: resp.headers || {}, body: String(data || "") }));
+      err ? reject(new Error(String(err))) : resolve({ status: resp.status, headers: resp.headers || {}, body: String(data || "") }));
   });
 }
 
+// 失败后重试一次；总耗时超过 45 秒就不再重试，保证能弹出结果
+async function get(url, extra) {
+  try { return await once(url, extra); }
+  catch (e) {
+    console.log(`${url} -> ${e.message}`);
+    if (Date.now() - START > 45000) throw e;
+    return once(url, extra);
+  }
+}
+
+const reason = m => /timeout|timed out/i.test(m) ? "超时" : (pick(m, /NSLocalizedDescription=([^,}]+)/) || m).slice(0, 60);
 const yes = r => "✅ 可用" + (r ? `（${r}）` : "");
 const no = t => "❌ " + (t || "不可用");
 const unknown = t => "⚠️ 无法判断" + (t ? `（${t}）` : "");
@@ -84,10 +97,18 @@ async function tiktok() {
 (async () => {
   if (!node) return $done({ title: "节点解锁查询", htmlMessage: "<p>请在节点上长按运行本脚本</p>" });
   const items = [["出口 IP", exit], ["Netflix", netflix], ["YouTube", youtube], ["ChatGPT", chatgpt], ["Claude", claude], ["Gemini", gemini], ["TikTok", tiktok]];
-  const rows = await Promise.all(items.map(async ([label, fn]) => {
-    try { return `<b>${label}</b>：${esc(await fn())}`; }
-    catch (e) { return `<b>${label}</b>：⚠️ 请求失败`; }
-  }));
+  // 最多同时检测 2 项，避免大量并发握手导致超时
+  const rows = new Array(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const i = next++;
+      const [label, fn] = items[i];
+      try { rows[i] = `<b>${label}</b>：${esc(await fn())}`; }
+      catch (e) { rows[i] = `<b>${label}</b>：⚠️ 请求失败（${esc(reason(e.message))}）`; }
+    }
+  };
+  await Promise.all([worker(), worker()]);
   $done({ title: "节点解锁查询", htmlMessage:
     `<p style="text-align:center;font-family:-apple-system;font-size:15px"><br><b>${esc(node)}</b><br><br>${rows.join("<br><br>")}</p>` });
 })();
