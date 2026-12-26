@@ -12,16 +12,45 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const done = html => $done({ title: "节点阻断查询", htmlMessage:
   `<p style="text-align:center;font-family:-apple-system;font-size:15px"><br><b>${esc(name)}</b><br><br>${html}</p>` });
 
-function request(method, url, body) {
+// API 只负责下发和读取拨测任务，走哪条线路不影响探针结果，所以依次尝试
+const ROUTES = [["按分流规则", undefined], ["当前节点", name], ["直连", "DIRECT"]];
+let route = null;
+
+function send(method, url, body, via) {
   return new Promise((resolve, reject) => {
-    const opt = { url, node: "DIRECT", timeout: 8000, headers: { "Content-Type": "application/json" } };
+    const opt = { url, timeout: 8000, headers: { "Content-Type": "application/json" } };
+    if (via) opt.node = via;
     if (body) opt.body = JSON.stringify(body);
     $httpClient[method](opt, (err, resp, data) => {
-      if (err) return reject(new Error(err));
+      if (err) return reject(new Error(String(err)));
       if (resp.status >= 300) return reject(new Error(`Globalping HTTP ${resp.status}：${String(data).slice(0, 150)}`));
       try { resolve(JSON.parse(data)); } catch (e) { reject(new Error("返回数据解析失败")); }
     });
   });
+}
+
+let picking = null;
+async function pickRoute() {
+  const errors = [];
+  for (const [label, via] of ROUTES) {
+    try {
+      await send("get", "https://api.globalping.io/v1/limits", null, via);
+      return (route = { via });
+    } catch (e) {
+      console.log(`${label}: ${e.message}`);
+      errors.push(`${label}：${/timeout/i.test(e.message) ? "超时" : e.message.slice(0, 60)}`);
+    }
+  }
+  throw new Error("三条线路都无法访问 Globalping（" + errors.join("；") + "）");
+}
+
+async function request(method, url, body) {
+  if (!route) await (picking = picking || pickRoute());
+  try { return await send(method, url, body, route.via); }
+  catch (e) {
+    if (method !== "get") throw e;
+    return send(method, url, body, route.via);
+  }
 }
 
 async function probe(locations) {
