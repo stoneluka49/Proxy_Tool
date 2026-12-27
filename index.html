@@ -26,6 +26,9 @@
   --soft:#edf2f9;
   --warn:#c43e2d;
   --warn-soft:rgba(196,62,45,.1);
+  --notice-bg:rgba(255,248,225,.92);
+  --notice-line:rgba(217,155,40,.28);
+  --notice-text:#7c5208;
   --shadow-sm:0 2px 8px rgba(15,23,42,.04);
   --shadow-md:0 10px 28px rgba(15,23,42,.08);
   --shadow-accent:0 6px 16px rgba(47,91,216,.24);
@@ -50,6 +53,9 @@
     --soft:rgba(255,255,255,.06);
     --warn:#ff9482;
     --warn-soft:rgba(255,148,130,.14);
+    --notice-bg:rgba(66,49,16,.55);
+    --notice-line:rgba(245,188,76,.26);
+    --notice-text:#f6d388;
     --shadow-sm:0 2px 10px rgba(0,0,0,.22);
     --shadow-md:0 12px 32px rgba(0,0,0,.38);
     --shadow-accent:0 6px 18px rgba(127,164,255,.22);
@@ -104,7 +110,7 @@ body{
 .repo-dot{width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.18)}
 
 /* Hero */
-.hero{margin-bottom:26px}
+.hero{margin-bottom:22px}
 .hero h1{
   font-size:clamp(30px,5.2vw,44px);
   line-height:1.18;
@@ -115,9 +121,26 @@ body{
 .hero p{
   margin:0;
   color:var(--muted);
-  max-width:38em;
+  max-width:44em;
   font-size:15.5px;
 }
+
+/* Notice Banner */
+.notice{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:11px 16px;
+  margin-bottom:14px;
+  border-radius:14px;
+  background:var(--notice-bg);
+  border:1px solid var(--notice-line);
+  color:var(--notice-text);
+  font-size:13px;
+  line-height:1.5;
+  box-shadow:var(--shadow-sm);
+}
+.notice-icon{flex:none;font-size:15px}
 
 /* Sticky Toolbar */
 .toolbar{
@@ -136,10 +159,7 @@ body{
   align-items:center;
   transition:border-color .2s ease;
 }
-.search-wrap{
-  position:relative;
-  flex:1 1 100%;
-}
+.search-wrap{position:relative;flex:1 1 100%}
 .search-icon{
   position:absolute;
   left:14px;top:50%;
@@ -188,57 +208,23 @@ button:active:not(:disabled){transform:translateY(0)}
 button:disabled{opacity:.55;cursor:not-allowed}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-.filter{
-  border-radius:99px;
-  padding:7px 14px;
-  background:var(--card);
-  box-shadow:var(--shadow-sm);
-}
+.filter{border-radius:99px;padding:7px 14px;background:var(--card);box-shadow:var(--shadow-sm)}
 .filter b{
-  font-size:11.5px;
-  font-weight:600;
-  font-variant-numeric:tabular-nums;
-  padding:1px 6px;
-  border-radius:99px;
-  background:var(--soft);
-  color:var(--muted);
+  font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;
+  padding:1px 6px;border-radius:99px;background:var(--soft);color:var(--muted);
 }
-.filter.active{
-  background:var(--accent);
-  border-color:var(--accent);
-  color:var(--on);
-  box-shadow:var(--shadow-accent);
-}
-.filter.active b{
-  background:rgba(255,255,255,.22);
-  color:var(--on);
-}
-.refresh{
-  margin-left:auto;
-  border-radius:99px;
-  padding:7px 14px;
-  box-shadow:var(--shadow-sm);
-}
+.filter.active{background:var(--accent);border-color:var(--accent);color:var(--on);box-shadow:var(--shadow-accent)}
+.filter.active b{background:rgba(255,255,255,.22);color:var(--on)}
+.refresh{margin-left:auto;border-radius:99px;padding:7px 14px;box-shadow:var(--shadow-sm)}
 .refresh svg{width:14px;height:14px;transition:transform .4s ease}
 .refresh.loading svg{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-/* Section header */
-.section-head{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin:14px 2px 14px;
-}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 14px}
 .section-head h2{font-size:18px;font-weight:700;margin:0;letter-spacing:-.01em}
 .muted{color:var(--muted);font-size:12.5px}
 
-/* Grid & Cards */
-.grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fill,minmax(min(100%,336px),1fr));
-  gap:14px;
-}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,336px),1fr));gap:14px}
 .resource{
   background:var(--card);
   border:1px solid var(--line);
@@ -251,11 +237,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
   backdrop-filter:blur(10px);
   transition:transform .2s ease, box-shadow .2s ease, border-color .2s ease;
 }
-.resource:hover{
-  transform:translateY(-3px);
-  box-shadow:var(--shadow-md);
-  border-color:var(--line-strong);
-}
+.resource:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:var(--line-strong)}
 
 .card-main{display:flex;gap:14px;align-items:flex-start}
 .visual{
@@ -268,129 +250,54 @@ button:disabled{opacity:.55;cursor:not-allowed}
   overflow:hidden;
 }
 .visual img{width:100%;height:100%;object-fit:cover}
-.visual.rule-icon{
-  padding:6px;
-  background:var(--card-solid);
-}
-.visual.rule-icon img{
-  object-fit:contain;
-  border-radius:8px;
-}
-.visual.iconset{
-  padding:5px;
-  grid-template-columns:1fr 1fr;
-  gap:3px;
-  background:var(--card-solid);
-}
+.visual.rule-icon{padding:6px;background:var(--card-solid)}
+.visual.rule-icon img{object-fit:contain;border-radius:8px}
+.visual.iconset{padding:5px;grid-template-columns:1fr 1fr;gap:3px;background:var(--card-solid)}
 .visual.iconset img{width:20px;height:20px;border-radius:5px;object-fit:contain}
 
 .meta{min-width:0;flex:1}
-.res-title{
-  font-weight:700;
-  font-size:15px;
-  line-height:1.35;
-  overflow-wrap:anywhere;
-  margin-bottom:3px;
-}
+.res-title{font-weight:700;font-size:15px;line-height:1.35;overflow-wrap:anywhere;margin-bottom:3px}
 .desc{
-  font-size:12.5px;
-  color:var(--muted);
-  line-height:1.5;
-  overflow-wrap:anywhere;
-  display:-webkit-box;
-  -webkit-line-clamp:2;
-  -webkit-box-orient:vertical;
-  overflow:hidden;
+  font-size:12.5px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
 .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
-.tag{
-  font-size:11px;
-  font-weight:600;
-  background:var(--accent-soft);
-  color:var(--accent);
-  padding:2px 8px;
-  border-radius:6px;
-}
+.tag{font-size:11px;font-weight:600;background:var(--accent-soft);color:var(--accent);padding:2px 8px;border-radius:6px}
 .tag.soft{background:var(--soft);color:var(--muted);font-weight:500}
 .tag.bad{background:var(--warn-soft);color:var(--warn)}
 
-.actions{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:7px;
-  margin-top:auto;
-  padding-top:16px;
-}
-.actions button{
-  font-size:12px;
-  padding:7px 10px;
-  border-radius:9px;
-  background:var(--card-solid);
-}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:auto;padding-top:16px}
+.actions button{font-size:12px;padding:7px 10px;border-radius:9px;background:var(--card-solid)}
 .actions .primary{
-  grid-column:1 / -1;
-  background:var(--accent);
-  border-color:var(--accent);
-  color:var(--on);
-  font-weight:600;
-  padding:8px 12px;
-  box-shadow:0 4px 12px var(--accent-soft);
+  grid-column:1 / -1;background:var(--accent);border-color:var(--accent);color:var(--on);
+  font-weight:600;padding:8px 12px;box-shadow:0 4px 12px var(--accent-soft);
 }
-.actions .primary:hover:not(:disabled){
-  background:var(--accent-hover);
-  border-color:var(--accent-hover);
-}
+.actions .primary:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover)}
 .actions .full-btn{grid-column:1 / -1}
 
-/* Skeleton */
 .skeleton{
-  height:164px;
-  border-radius:var(--radius-card);
+  height:164px;border-radius:var(--radius-card);
   background:linear-gradient(90deg,var(--soft) 25%,var(--card) 50%,var(--soft) 75%);
-  background-size:200% 100%;
-  animation:shimmer 1.4s ease-in-out infinite;
-  border:1px solid var(--line);
+  background-size:200% 100%;animation:shimmer 1.4s ease-in-out infinite;border:1px solid var(--line);
 }
 @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
 
 .empty{
-  grid-column:1/-1;
-  padding:48px 20px;
-  text-align:center;
-  color:var(--muted);
-  background:var(--card);
-  border:1px dashed var(--line);
-  border-radius:var(--radius-card);
+  grid-column:1/-1;padding:48px 20px;text-align:center;color:var(--muted);
+  background:var(--card);border:1px dashed var(--line);border-radius:var(--radius-card);
 }
 .status{font-size:12px;color:var(--muted);text-align:center;margin:22px 0 8px}
 .status.error{color:var(--warn)}
 .footer{
-  border-top:1px solid var(--line);
-  margin-top:36px;
-  padding-top:20px;
-  text-align:center;
-  color:var(--muted);
-  font-size:12px;
-  line-height:1.8;
+  border-top:1px solid var(--line);margin-top:32px;padding-top:20px;
+  text-align:center;color:var(--muted);font-size:12px;line-height:1.85;
 }
 
-/* Toast */
 .toast{
-  position:fixed;
-  left:50%;
-  bottom:24px;
-  transform:translate(-50%,16px);
-  background:var(--text);
-  color:var(--bg);
-  font-size:13px;
-  font-weight:500;
-  padding:9px 18px;
-  border-radius:99px;
-  box-shadow:var(--shadow-md);
-  opacity:0;
-  pointer-events:none;
-  transition:opacity .2s ease, transform .2s ease;
-  z-index:100;
+  position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);
+  background:var(--text);color:var(--bg);font-size:13px;font-weight:500;
+  padding:9px 18px;border-radius:99px;box-shadow:var(--shadow-md);
+  opacity:0;pointer-events:none;transition:opacity .2s ease, transform .2s ease;z-index:100;
 }
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
@@ -413,16 +320,21 @@ button:disabled{opacity:.55;cursor:not-allowed}
   </header>
 
   <section class="hero">
-    <h1>我的 Loon 资源</h1>
-    <p>插件、规则和图标集会从 GitHub 仓库自动收录，支持一键直连导入 Loon 或快速复制订阅链接。</p>
+    <h1>我的 Loon 资源中心</h1>
+    <p>实时同步仓库中的插件、分流规则与图标集，支持一键调起 Loon 导入，也可随时复制直链或订阅地址。</p>
   </section>
+
+  <div class="notice" role="note">
+    <span class="notice-icon" aria-hidden="true">📢</span>
+    <span>严禁在中国境内平台公开传播、转载或售卖本站及仓库内容；如发现违规搬运，请及时向对应平台举报。</span>
+  </div>
 
   <div class="toolbar">
     <div class="search-wrap">
       <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path>
       </svg>
-      <input id="search" class="search" type="search" placeholder="搜索插件、规则、作者或图标集…" aria-label="搜索资源" autocomplete="off">
+      <input id="search" class="search" type="search" placeholder="搜索插件名称、分流规则、作者或图标集…" aria-label="搜索资源" autocomplete="off">
     </div>
     <button class="filter active" data-filter="all">全部 <b id="total">—</b></button>
     <button class="filter" data-filter="plugin">插件 <b id="plugins">—</b></button>
@@ -447,11 +359,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
     <div class="skeleton"></div>
   </div>
 
-  <div id="status" class="status">资源直链域名：proxy.stoneluka.asia</div>
+  <div id="status" class="status">加速节点：proxy.stoneluka.asia</div>
 
   <footer class="footer">
-    Proxy_Tool · 个人自用资源整理<br>
-    资源来源及权利归原作者所有 · Powered by GitHub API &amp; Cloudflare Pages
+    Proxy_Tool · 个人自用配置与资源归档（仅供学习交流）<br>
+    相关插件、规则与图标版权归原作者所有 · 由 GitHub API 与 Cloudflare Pages 驱动
   </footer>
 </div>
 
@@ -505,7 +417,7 @@ const ruleMap={
   proxy:["代理分流","🌐","代理"],
   privacy:["隐私保护","🔒","隐私"],
   reject:["广告拦截","🛡️","拦截"],
-  geoip:["GeoIP 地区","📍","网络"],
+  geoip:["GeoIP 地区","🗺️","网络"],
   speedtest:["网络测速","⚡","测速"]
 };
 
@@ -519,7 +431,7 @@ const ruleAlias={
   reject:["reject","adblock","ad","block"],
   privacy:["privacy","lock","shield"],
   speedtest:["speedtest","speed","fast"],
-  geoip:["geoip","global","earth","world"]
+  geoip:["map","maps","地图","定位","location","geoip","ip"]
 };
 
 function ruleInfo(path){
@@ -582,8 +494,13 @@ async function enrichIconset(item){
 }
 
 function findFuzzyIcon(ruleItem){
-  if(!state.iconIndex.length)return"";
   const rawBase=basename(ruleItem.path).toLowerCase();
+  if(rawBase==="geoip"){
+    const mapHit=state.iconIndex.find(e=>/^(map|maps|地图|定位|location)$/.test(e.key))
+      ||state.iconIndex.find(e=>/(map|地图|定位|location)/.test(e.key));
+    return mapHit?mapHit.url:"";
+  }
+  if(!state.iconIndex.length)return"";
   const candidates=[
     ...(ruleAlias[rawBase]||[]),
     rawBase,
@@ -708,7 +625,7 @@ async function load(){
     matchRuleIcons();
     updateStats();
     render();
-    $("status").textContent=note||`已更新 · ${new Date().toLocaleString("zh-CN")} · 资源托管域名：${new URL(RESOURCE_BASE).host}`;
+    $("status").textContent=note||`已同步 · ${new Date().toLocaleString("zh-CN")} · 加速节点：${new URL(RESOURCE_BASE).host}`;
   }catch(error){
     $("list").innerHTML=`<div class="empty">${escapeHtml(error.message)}<br><br>请稍后点「刷新」重试。</div>`;
     $("status").className="status error";
