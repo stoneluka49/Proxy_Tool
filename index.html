@@ -95,19 +95,6 @@ body{
   box-shadow:var(--shadow-accent);
 }
 .brand{font-weight:700;font-size:16px;letter-spacing:-.01em}
-.repo-badge{
-  font-size:12px;
-  color:var(--muted);
-  background:var(--card);
-  border:1px solid var(--line);
-  padding:5px 11px;
-  border-radius:99px;
-  backdrop-filter:blur(10px);
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-}
-.repo-dot{width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.18)}
 
 /* Hero */
 .hero{margin-bottom:22px}
@@ -303,10 +290,32 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 @media(max-width:520px){
   .wrap{padding:18px 14px 48px}
-  .repo-badge{display:none}
   .filter{padding:6px 11px;font-size:12.5px}
   .refresh{padding:6px 12px;font-size:12.5px}
 }
+
+/* GitHub 按钮 */
+.github{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:99px;background:#1f2328;color:#fff;border:1px solid #1f2328;font-size:13px;font-weight:600;text-decoration:none;box-shadow:var(--shadow-sm);transition:background .18s,box-shadow .18s}
+.github svg{width:17px;height:17px}
+.github:hover{background:#32383f;box-shadow:var(--shadow-md)}
+@media(prefers-color-scheme:dark){.github{background:#eef2fb;color:#0d1117;border-color:#eef2fb}.github:hover{background:#fff}}
+
+/* 版面润色 */
+.top{margin-bottom:28px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.hero{margin-bottom:20px}.hero p{max-width:40em;text-wrap:pretty}
+.notice{background:transparent;box-shadow:none;border:0;border-left:3px solid #e0a32e;border-radius:0;padding:4px 0 4px 12px;color:var(--muted)}
+.grid{gap:16px}
+.resource{padding:18px}.resource:hover{transform:translateY(-2px)}
+.visual{width:58px;height:58px;border-radius:15px}
+.res-title{font-size:16px}
+.tag{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actions{grid-template-columns:repeat(3,1fr);gap:6px}
+.actions .primary{padding:10px 12px;font-size:13px}
+.actions button:not(.primary){background:var(--soft);border-color:transparent;padding:7px 4px;white-space:nowrap}
+.actions button:not(.primary):hover{border-color:var(--line-strong)}
+.actions .full-btn{grid-column:auto}
+@media(max-width:520px){.github{padding:8px}.github span{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -316,7 +325,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
       <div class="logo">PT</div>
       <div class="brand">Proxy Tool</div>
     </div>
-    <div class="repo-badge"><span class="repo-dot"></span>stoneluka49 / Proxy_Tool</div>
+    <a class="github" href="https://github.com/stoneluka49/Proxy_Tool" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 打开 stoneluka49/Proxy_Tool">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      <span>GitHub 主页</span>
+    </a>
   </header>
 
   <section class="hero">
@@ -414,11 +426,11 @@ const ruleMap={
   telegrame:["Telegram","✈️","社交"],
   discord:["Discord","💬","社交"],
   direct:["国内直连","↔️","直连"],
-  proxy:["代理分流","🌐","代理"],
+  proxy:["代理分流","🌐","proxy"],
   privacy:["隐私保护","🔒","隐私"],
-  reject:["广告拦截","🛡️","拦截"],
+  reject:["广告拦截","🛡️","ADblock"],
   geoip:["GeoIP 地区","🗺️","网络"],
-  speedtest:["网络测速","⚡","测速"]
+  speedtest:["网络测速","⚡","speedtestIntel"]
 };
 
 const ruleAlias={
@@ -565,7 +577,7 @@ function render(){
     const url=resourceUrl(item.path),imp=loonImport(item.type,url);
     let tags=`<span class="tag">${labels[item.type]}</span>`;
     if(item.type==="rule")tags+=`<span class="tag soft">${escapeHtml(item.tag||"规则订阅")}</span>`;
-    if(item.type==="plugin"&&item.author)tags+=`<span class="tag soft">${escapeHtml(item.author)}</span>`;
+    if(item.type==="plugin"&&item.author)tags+=`<span class="tag soft" title="${escapeHtml(item.author)}">${escapeHtml(item.author)}</span>`;
     if(item.type==="icon")tags+=`<span class="tag soft">${(item.iconCount||0).toLocaleString()} 枚图标</span>`;
     if(item.broken)tags+=`<span class="tag bad">${escapeHtml(item.broken)}</span>`;
     if(item.type==="plugin"&&(item.tags||[]).length)tags+=(item.tags.slice(0,2).map(t=>`<span class="tag soft">${escapeHtml(t)}</span>`).join(""));
