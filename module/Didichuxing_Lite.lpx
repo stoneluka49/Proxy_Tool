@@ -3,6 +3,7 @@
 #!author = 基于「怎么肥事」QX 规则 + 抓包重构
 #!date = 2026-10-17
 #!category = 去广告
+#!icon=https://proxy.stoneluka.asia/icons/apps/DiDiChuxing.png
 
 [Rule]
 DOMAIN,gwp.xiaojukeji.com,REJECT

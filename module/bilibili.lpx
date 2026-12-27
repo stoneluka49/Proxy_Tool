@@ -2,6 +2,7 @@
 #!desc = 过滤国际版BILIBILI广告、扫码登录原生签名修复、1080P高码率画质解锁、Bilibili国际版-分区修复(针对国际版BILIBILI 3.20.1 版本）
 #!date = 2026-10-19
 #!author = TomCatXue + ddgksf2013 + bm7 + kokoryh + stoneluka49
+#!icon=https://proxy.stoneluka.asia/icons/apps/BiliBili.png
 
 [Rewrite]
 

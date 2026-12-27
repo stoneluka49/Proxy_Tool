@@ -1,7 +1,7 @@
 #!name=快捷搜索
 #!desc=指令快捷搜索,适用于LOON
 #!author=bai1zi
-
+#!icon=https://proxy.stoneluka.asia/icons/apps/Safari.png
 
 [Rewrite]
 # 兜底：必须放在最前面！Loon 会依次执行所有命中的规则，后执行的 302 覆盖先执行的，

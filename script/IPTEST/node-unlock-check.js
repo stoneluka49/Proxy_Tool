@@ -39,6 +39,34 @@ async function exit() {
   return `${pick(r.body, /ip=(.+)/)}（${pick(r.body, /loc=(\w+)/)}）`;
 }
 
+// 对比普通出口与 AI 域名看到的来源 IP，识别服务端分流 / WARP / DNS 解锁
+async function trace(host) {
+  const r = await get(`https://${host}/cdn-cgi/trace`);
+  const t = { ip: pick(r.body, /^ip=(.+)$/m), loc: pick(r.body, /^loc=(\w+)/m), warp: pick(r.body, /^warp=(\w+)/m) };
+  if (!t.ip) throw new Error("trace 无数据");
+  return t;
+}
+
+async function aiRoute() {
+  const base = await trace("www.cloudflare.com");
+  const lines = [];
+  for (const [label, host] of [["ChatGPT", "chatgpt.com"], ["Claude", "claude.ai"]]) {
+    try {
+      const t = await trace(host);
+      const isWarp = /^(on|plus)$/.test(t.warp) || /^(104\.28\.|2a09:bac)/i.test(t.ip);
+      let kind;
+      if (isWarp) kind = "WARP";
+      else if (t.ip === base.ip) kind = "与默认出口相同";
+      else if (t.ip.includes(":") !== base.ip.includes(":")) kind = "IPv4/IPv6 不同，无法确定是否分流";
+      else kind = "分流 / DNS 解锁";
+      lines.push(`${label}：${kind}（${t.loc}）${kind === "与默认出口相同" ? "" : " " + t.ip}`);
+    } catch (e) {
+      lines.push(`${label}：未测出`);
+    }
+  }
+  return "\n" + lines.join("\n");
+}
+
 async function netflix() {
   const [a, b] = await Promise.all(["81280792", "70143836"].map(id => get(`https://www.netflix.com/title/${id}`)));
   const region = pick(a.body + b.body, /"id":"([A-Z]{2})","countryName"/);
@@ -57,6 +85,9 @@ async function youtube() {
 }
 
 // 三个地址分别请求，某一个连不上不影响其余结果
+// ChatGPT / Claude 官方不支持的常见地区（按 AI 域名实际看到的地区判断）
+const AI_BLOCKED = ["CN", "HK", "MO", "RU", "IR", "KP"];
+
 async function chatgpt() {
   const safe = (url, extra) => get(url, extra).catch(() => null);
   const trace = await safe("https://chatgpt.com/cdn-cgi/trace");
@@ -68,6 +99,7 @@ async function chatgpt() {
   const tail = region ? `（${region}）` : "";
   const webOk = web ? !/unsupported_country/i.test(web.body) : null;
   const appOk = app ? !/VPN|unsupported_country/i.test(app.body) : null;
+  if (AI_BLOCKED.includes(region)) return no(`地区不支持 ${region}`);
   if (webOk === false && appOk === false) return no();
   if (webOk && appOk) return yes(region);
   if (webOk) return appOk === false ? "🟡 仅网页" + tail : "✅ 网页可用" + tail + "，App 未测出";
@@ -83,6 +115,7 @@ async function claude() {
   if (/unavailable-in-region/.test(to + r.body)) return no("地区不支持");
   const t = await get("https://claude.ai/cdn-cgi/trace");
   const region = pick(t.body, /loc=(\w+)/);
+  if (AI_BLOCKED.includes(region)) return no(`地区不支持 ${region}`);
   if (r.status === 200 || (r.status >= 300 && r.status < 400)) return yes(region);
   return unknown("HTTP " + r.status);
 }
@@ -105,7 +138,7 @@ async function tiktok() {
 
 (async () => {
   if (!node) return $done({ title: "节点解锁查询", htmlMessage: "<p>请在节点上长按运行本脚本</p>" });
-  const items = [["出口 IP", exit], ["Netflix", netflix], ["YouTube", youtube], ["ChatGPT", chatgpt], ["Claude", claude], ["Gemini", gemini], ["TikTok", tiktok]];
+  const items = [["出口 IP", exit], ["AI 线路", aiRoute], ["Netflix", netflix], ["YouTube", youtube], ["ChatGPT", chatgpt], ["Claude", claude], ["Gemini", gemini], ["TikTok", tiktok]];
   // 最多同时检测 2 项，避免大量并发握手导致超时
   const rows = new Array(items.length);
   let next = 0;
@@ -113,7 +146,7 @@ async function tiktok() {
     while (next < items.length) {
       const i = next++;
       const [label, fn] = items[i];
-      try { rows[i] = `<b>${label}</b>：${esc(await fn())}`; }
+      try { rows[i] = `<b>${label}</b>：${esc(await fn()).replace(/\n/g, "<br>")}`; }
       catch (e) { rows[i] = `<b>${label}</b>：⚠️ 请求失败（${esc(reason(e.message))}）`; }
     }
   };

@@ -3,6 +3,7 @@
 #原仓库地址 https://github.com/app2smile/rules
 #!author=app2smile
 # 功能: 1.去除播放广告 2.歌手/专辑列表正常展示 3.去除随机播放
+#!icon=https://proxy.stoneluka.asia/icons/apps/Spotify_01.png
 
 [Rewrite]
 # if-none-match返回304状态码
