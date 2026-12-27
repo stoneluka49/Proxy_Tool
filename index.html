@@ -268,6 +268,14 @@ button:disabled{opacity:.55;cursor:not-allowed}
   overflow:hidden;
 }
 .visual img{width:100%;height:100%;object-fit:cover}
+.visual.rule-icon{
+  padding:6px;
+  background:var(--card-solid);
+}
+.visual.rule-icon img{
+  object-fit:contain;
+  border-radius:8px;
+}
 .visual.iconset{
   padding:5px;
   grid-template-columns:1fr 1fr;
@@ -306,22 +314,12 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .tag.soft{background:var(--soft);color:var(--muted);font-weight:500}
 .tag.bad{background:var(--warn-soft);color:var(--warn)}
 
-.path{
-  font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
-  font-size:11px;
-  color:var(--muted);
-  background:var(--soft);
-  padding:5px 9px;
-  border-radius:8px;
-  overflow-wrap:anywhere;
-  margin:14px 0 12px;
-  margin-top:auto;
-}
-
 .actions{
   display:grid;
   grid-template-columns:1fr 1fr;
   gap:7px;
+  margin-top:auto;
+  padding-top:16px;
 }
 .actions button{
   font-size:12px;
@@ -346,7 +344,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 /* Skeleton */
 .skeleton{
-  height:186px;
+  height:164px;
   border-radius:var(--radius-card);
   background:linear-gradient(90deg,var(--soft) 25%,var(--card) 50%,var(--soft) 75%);
   background-size:200% 100%;
@@ -465,7 +463,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 const OWNER="stoneluka49",REPO="Proxy_Tool",BRANCH="main";
 const RESOURCE_BASE="https://proxy.stoneluka.asia/";
 const TREE_API=`https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`;
-const state={items:[],filter:"all",query:""};
+const state={items:[],filter:"all",query:"",iconIndex:[]};
 const $=id=>document.getElementById(id);
 const labels={plugin:"插件",rule:"规则",icon:"图标集"};
 const allowed={plugin:/\.(plugin|lpx|ipx|conf|txt)$/i,rule:/\.(list|lsr|txt|rule)$/i,icon:/\.json$/i};
@@ -486,16 +484,156 @@ function basename(path){return path.split("/").pop().replace(/\.[^.]+$/,"")}
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function safeImage(url){try{const u=new URL(url);return /^https?:$/.test(u.protocol)?u.href:""}catch{return""}}
 function readableName(raw){return raw.replace(/[_-]+/g," ").replace(/\s+/g," ").trim().replace(/\b[a-z]/g,c=>c.toUpperCase())}
-const ruleMap={youtube:["YouTube","🎥","视频"],spotify:["Spotify","🎵","音乐"],bilibili:["哔哩哔哩","📺","视频"],tiktok:["TikTok","🎬","视频"],openai:["OpenAI","✨","AI"],gemini:["Gemini","✨","AI"],google:["Google","🔍","Google"],apple:["Apple","🍎","Apple"],github:["GitHub","💻","开发"],twitter:["Twitter / X","💬","社交"],meta:["Meta","💬","社交"],telegram:["Telegram","✈️","社交"],telegrame:["Telegram","✈️","社交"],discord:["Discord","💬","社交"],direct:["国内直连","↔️","直连"],proxy:["代理分流","🌐","代理"],privacy:["隐私保护","🔒","隐私"],reject:["广告拦截","🛡️","拦截"],geoip:["GeoIP 地区","📍","网络"],speedtest:["网络测速","⚡","测速"]};
-function ruleInfo(path){const raw=basename(path);const hit=ruleMap[raw.toLowerCase()];const name=hit?hit[0]:readableName(raw);return{name,desc:`${name} 分流规则`,emoji:hit?hit[1]:"📑",tag:hit?hit[2]:"规则订阅"}}
+function normKey(s){return String(s||"").toLowerCase().replace(/[^a-z0-9\u4e00-\u9fa5]/g,"")}
+
+const ruleMap={
+  youtube:["YouTube","🎥","视频"],
+  spotify:["Spotify","🎵","音乐"],
+  bilibili:["哔哩哔哩","📺","视频"],
+  tiktok:["TikTok","🎬","视频"],
+  openai:["OpenAI","✨","AI"],
+  gemini:["Gemini","✨","AI"],
+  google:["Google","🔍","Google"],
+  apple:["Apple","🍎","Apple"],
+  github:["GitHub","💻","开发"],
+  twitter:["Twitter / X","💬","社交"],
+  meta:["Meta","💬","社交"],
+  telegram:["Telegram","✈️","社交"],
+  telegrame:["Telegram","✈️","社交"],
+  discord:["Discord","💬","社交"],
+  direct:["国内直连","↔️","直连"],
+  proxy:["代理分流","🌐","代理"],
+  privacy:["隐私保护","🔒","隐私"],
+  reject:["广告拦截","🛡️","拦截"],
+  geoip:["GeoIP 地区","📍","网络"],
+  speedtest:["网络测速","⚡","测速"]
+};
+
+const ruleAlias={
+  telegrame:["telegram","tg"],
+  twitter:["twitter","x"],
+  openai:["openai","chatgpt","gpt"],
+  bilibili:["bilibili","bili","b站"],
+  direct:["direct","china","cn"],
+  proxy:["proxy","global"],
+  reject:["reject","adblock","ad","block"],
+  privacy:["privacy","lock","shield"],
+  speedtest:["speedtest","speed","fast"],
+  geoip:["geoip","global","earth","world"]
+};
+
+function ruleInfo(path){
+  const raw=basename(path);
+  const hit=ruleMap[raw.toLowerCase()];
+  const name=hit?hit[0]:readableName(raw);
+  return{name,desc:`${name} 分流规则`,emoji:hit?hit[1]:"📑",tag:hit?hit[2]:"规则订阅",icon:""};
+}
+
 function categoryIcon(path){const p=path.toLowerCase();if(/apps/.test(p))return"📱";if(/author/.test(p))return"👤";if(/flag/.test(p))return"🌍";if(/pokemon/.test(p))return"🎮";if(/menhera|doraemon|shin-chan/.test(p))return"🎨";if(/bank/.test(p))return"💳";if(/airport/.test(p))return"✈️";return"🧩"}
 function iconsetName(path){const n=readableName(basename(path));return n==="Index"||n==="Iconset"?"图标资源集":`${n} 图标集`}
 async function fetchText(url){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),7000);try{const r=await fetch(url,{signal:controller.signal,cache:"no-cache"});if(!r.ok)throw Error("fetch");return await r.text()}finally{clearTimeout(timer)}}
 function metaValue(text,key){const re=new RegExp("^#!"+key+"\\s*=\\s*(.+)$","im");const m=text.match(re);return m?m[1].trim().replace(/^['"]|['"]$/g,""):""}
 function convertOwnRaw(url){try{const u=new URL(url);if(u.hostname==="raw.githubusercontent.com"&&u.pathname.startsWith(`/${OWNER}/${REPO}/${BRANCH}/`)){return RESOURCE_BASE+u.pathname.split("/").slice(4).map(encodeURIComponent).join("/")}return url}catch{return url}}
-async function enrichPlugin(item){try{const text=await fetchText(resourceUrl(item.path));const n=metaValue(text,"name"),d=metaValue(text,"desc"),a=metaValue(text,"author"),ic=metaValue(text,"icon"),tag=metaValue(text,"tag");item.name=n||readableName(basename(item.path));item.desc=d||"Loon 插件";item.author=a;item.icon=safeImage(convertOwnRaw(ic));item.tags=tag?tag.split(",").map(x=>x.trim()).filter(Boolean):[]}catch{item.name=readableName(basename(item.path));item.desc="Loon 插件 · 点击导入使用";item.icon=""}}
-async function enrichIconset(item){item.name=iconsetName(item.path);item.preview=[];item.iconCount=0;item.broken="";try{const text=await fetchText(resourceUrl(item.path));let data;try{data=JSON.parse(text)}catch{item.broken="JSON 格式错误";data=JSON.parse(text.replace(/,(\s*[\]}])/g,"$1"))}const icons=Array.isArray(data)?data:(Array.isArray(data.icons)?data.icons:[]);item.iconCount=icons.length;item.preview=icons.slice(0,4).map(x=>safeImage(x.url||x.icon||"")).filter(Boolean);if(data.name&&data.name!=="IconSet")item.name=data.name;item.desc=item.broken?"文件格式有误，Loon 可能无法导入":data.description||`${icons.length} 枚图标`}catch{item.broken=item.broken||"读取失败";item.desc="暂时无法读取这个图标集"}}
-function cardVisual(item){if(item.type==="plugin"&&item.icon)return`<div class="visual"><img src="${escapeHtml(item.icon)}" alt="" loading="lazy" referrerpolicy="no-referrer"></div>`;if(item.type==="icon"){if(item.preview?.length)return`<div class="visual iconset">${item.preview.map(u=>`<img src="${escapeHtml(u)}" alt="" loading="lazy">`).join("")}</div>`;return`<div class="visual">${categoryIcon(item.path)}</div>`}return`<div class="visual">${item.type==="rule"?item.emoji||"📑":"🧩"}</div>`}
+
+async function enrichPlugin(item){
+  try{
+    const text=await fetchText(resourceUrl(item.path));
+    const n=metaValue(text,"name"),d=metaValue(text,"desc"),a=metaValue(text,"author"),ic=metaValue(text,"icon"),tag=metaValue(text,"tag");
+    item.name=n||readableName(basename(item.path));
+    item.desc=d||"Loon 插件";
+    item.author=a;
+    item.icon=safeImage(convertOwnRaw(ic));
+    item.tags=tag?tag.split(",").map(x=>x.trim()).filter(Boolean):[];
+  }catch{
+    item.name=readableName(basename(item.path));
+    item.desc="Loon 插件 · 点击导入使用";
+    item.icon="";
+  }
+}
+
+async function enrichIconset(item){
+  item.name=iconsetName(item.path);
+  item.preview=[];
+  item.iconCount=0;
+  item.broken="";
+  try{
+    const text=await fetchText(resourceUrl(item.path));
+    let data;
+    try{data=JSON.parse(text)}catch{item.broken="JSON 格式错误";data=JSON.parse(text.replace(/,(\s*[\]}])/g,"$1"))}
+    const icons=Array.isArray(data)?data:(Array.isArray(data.icons)?data.icons:[]);
+    item.iconCount=icons.length;
+    const isApps=/apps/i.test(item.path);
+    const priority=isApps?0:(/flag|airport|group/i.test(item.path)?1:2);
+    for(const ic of icons){
+      const url=safeImage(ic.url||ic.icon||"");
+      const rawName=ic.name||ic.title||"";
+      const key=normKey(rawName);
+      if(url&&key){
+        state.iconIndex.push({key,url,priority});
+      }
+    }
+    item.preview=icons.slice(0,4).map(x=>safeImage(x.url||x.icon||"")).filter(Boolean);
+    if(data.name&&data.name!=="IconSet")item.name=data.name;
+    item.desc=item.broken?"文件格式有误，Loon 可能无法导入":data.description||`${icons.length} 枚图标`;
+  }catch{
+    item.broken=item.broken||"读取失败";
+    item.desc="暂时无法读取这个图标集";
+  }
+}
+
+function findFuzzyIcon(ruleItem){
+  if(!state.iconIndex.length)return"";
+  const rawBase=basename(ruleItem.path).toLowerCase();
+  const candidates=[
+    ...(ruleAlias[rawBase]||[]),
+    rawBase,
+    ruleItem.name
+  ].map(normKey).filter(k=>k.length>=2);
+
+  let bestUrl="";
+  let bestScore=0;
+  for(const entry of state.iconIndex){
+    let score=0;
+    for(const q of candidates){
+      if(entry.key===q){
+        score=Math.max(score,100-entry.priority*5);
+      }else if(entry.key.startsWith(q)&&entry.key.length<=q.length+6){
+        score=Math.max(score,82-entry.priority*5);
+      }else if(entry.key.includes(q)&&q.length>=3){
+        score=Math.max(score,68-entry.priority*5-(entry.key.length-q.length)*0.2);
+      }else if(q.includes(entry.key)&&entry.key.length>=4){
+        score=Math.max(score,55-entry.priority*5);
+      }
+    }
+    if(score>bestScore){
+      bestScore=score;
+      bestUrl=entry.url;
+    }
+  }
+  return bestScore>=55?bestUrl:"";
+}
+
+function matchRuleIcons(){
+  for(const item of state.items){
+    if(item.type==="rule"){
+      item.icon=findFuzzyIcon(item);
+    }
+  }
+}
+
+function cardVisual(item){
+  if(item.type==="plugin"&&item.icon){
+    return`<div class="visual"><img src="${escapeHtml(item.icon)}" alt="" loading="lazy" referrerpolicy="no-referrer"></div>`;
+  }
+  if(item.type==="rule"&&item.icon){
+    return`<div class="visual rule-icon" data-fallback="${escapeHtml(item.emoji||"📑")}"><img src="${escapeHtml(item.icon)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="const p=this.parentElement;if(p){p.classList.remove('rule-icon');p.textContent=p.dataset.fallback||'📑'}"></div>`;
+  }
+  if(item.type==="icon"){
+    if(item.preview?.length)return`<div class="visual iconset">${item.preview.map(u=>`<img src="${escapeHtml(u)}" alt="" loading="lazy">`).join("")}</div>`;
+    return`<div class="visual">${categoryIcon(item.path)}</div>`;
+  }
+  return`<div class="visual">${item.type==="rule"?item.emoji||"📑":"🧩"}</div>`;
+}
 
 function render(){
   const q=state.query.trim().toLowerCase();
@@ -523,7 +661,6 @@ function render(){
           <div class="tags">${tags}</div>
         </div>
       </div>
-      <div class="path">${escapeHtml(item.path)}</div>
       <div class="actions">
         <button class="primary" data-action="import" data-url="${escapeHtml(imp)}">一键导入 Loon</button>
         <button data-action="copy" data-url="${escapeHtml(url)}">复制直链</button>
@@ -545,6 +682,7 @@ const SNAPSHOT=["BiliBili.list", "Discord.list", "OpenAI.list", "RULER/Direct.li
 async function getPaths(){try{const r=await fetch(TREE_API,{headers:{"Accept":"application/vnd.github+json"}});if(!r.ok)throw Error("api");const d=await r.json();if(d.truncated)throw Error("truncated");const paths=(d.tree||[]).filter(x=>x.type==="blob"&&classify(x.path)).map(x=>x.path);try{localStorage.setItem("pt-paths",JSON.stringify(paths))}catch{}return{paths,note:""}}catch{let paths=null;try{paths=JSON.parse(localStorage.getItem("pt-paths"))}catch{}return{paths:Array.isArray(paths)?paths:SNAPSHOT,note:"GitHub 暂时无法访问，当前显示的是备用清单"}}}
 
 async function load(){
+  state.iconIndex=[];
   $("status").className="status";
   $("status").textContent="正在读取仓库资源…";
   $("list").innerHTML=`<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>`;
@@ -567,6 +705,7 @@ async function load(){
       mapLimit(state.items.filter(x=>x.type==="plugin"),8,enrichPlugin),
       mapLimit(state.items.filter(x=>x.type==="icon"),5,enrichIconset)
     ]);
+    matchRuleIcons();
     updateStats();
     render();
     $("status").textContent=note||`已更新 · ${new Date().toLocaleString("zh-CN")} · 资源托管域名：${new URL(RESOURCE_BASE).host}`;
