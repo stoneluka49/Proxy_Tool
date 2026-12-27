@@ -1,1 +1,13 @@
+#!name=Pixiv去广告
+#!desc=去除Pixiv应用内广告
+#!author=ddgksf2013
+#!date = 2026-10-13
+#!icon=https://proxy.stoneluka.asia/icons/apps/thesvg-color--pixiv.png
 
+[Script]
+
+# > PIXIV论坛@ddgksf2013
+response if ${url} ~= /^https?:\/\/oauth\.secure\.pixiv\.net\/(auth\/token)/i then script("https://proxy.stoneluka.asia/script/PIXIV/pixiv.js") with tag="pixivAds", requires_body=true
+
+[MITM]
+hostname = oauth.secure.pixiv.net
