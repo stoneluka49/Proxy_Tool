@@ -1,7 +1,7 @@
 #!name = 爱思助手去广告
 #!desc = 移除爱思助手应用内广告。
 #!author=stoneluka49
-#!date = 2026-10-13
+#!date = 2026-12-28
 #!icon=https://proxy.stoneluka.asia/icons/apps/Aisiassistant.png
 
 [Rewrite]
@@ -10,8 +10,8 @@
 request if ${url} ~= /^https?:\/\/list-app-m\.i4\.cn\/getopfstadinfo\.xhtml/i then reject(404)
 
 [Script]
-response if ${url} ~= /^https?:\/\/list-app-m\\.i4\\.cn\/getHotSearchList\\.xhtml$/i then script("https://proxy.stoneluka.asia/script/AisiAssistant/i4_search_clean.js") with tag="爱思搜索页净化-热搜广告", timeout=30, requires_body=true
-response if ${url} ~= /^https?:\/\/list-app-m\\.i4\\.cn\/getAppList\\.xhtml$/i then script("https://proxy.stoneluka.asia/script/AisiAssistant/i4_search_clean.js") with tag="爱思搜索页净化-推荐广告", timeout=30, requires_body=true
+http-response ^https?:\/\/list-app-m\.i4\.cn\/getHotSearchList\.xhtml(\?.*)?$ script-path=https://proxy.stoneluka.asia/script/AisiAssistant/i4_search_clean.js, requires-body=true, timeout=30, tag=爱思去广告-搜索页
+http-response ^https?:\/\/list-app-m\.i4\.cn\/getAppList\.xhtml(\?.*)?$ script-path=https://proxy.stoneluka.asia/script/AisiAssistant/i4_search_clean.js, requires-body=true, timeout=30, tag=爱思去广告-精选横幅
 
 [MITM]
 hostname = %APPEND% list-app-m.i4.cn
