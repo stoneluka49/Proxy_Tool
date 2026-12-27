@@ -33,3 +33,4 @@ export async function onRequestGet({ request, env, waitUntil }) {
     return Response.json({ error: e.message }, { status: 502, headers: { "Cache-Control": "no-store" } });
   }
 }
+
