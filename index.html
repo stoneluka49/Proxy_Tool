@@ -454,6 +454,12 @@ const ruleMap={
   speedtest:["网络测速","⚡","speedtestIntel"]
 };
 
+// 手动指定的规则图标（键为小写文件名）
+const ruleIcons={
+  privacy:"https://proxy.stoneluka.asia/icons/apps/ad(2).png",
+  reject:"https://proxy.stoneluka.asia/icons/apps/AdGuard.png"
+};
+
 const ruleAlias={
   telegrame:["telegram","tg"],
   twitter:["twitter","x"],
@@ -471,7 +477,7 @@ function ruleInfo(path){
   const raw=basename(path);
   const hit=ruleMap[raw.toLowerCase()];
   const name=hit?hit[0]:readableName(raw);
-  return{name,desc:`${name} 分流规则`,emoji:hit?hit[1]:"📑",tag:hit?hit[2]:"规则订阅",icon:""};
+  return{name,desc:`${name} 分流规则`,emoji:hit?hit[1]:"📑",tag:hit?hit[2]:"规则订阅",icon:ruleIcons[raw.toLowerCase()]||""};
 }
 
 function categoryIcon(path){const p=path.toLowerCase();if(/apps/.test(p))return"📱";if(/author/.test(p))return"👤";if(/flag/.test(p))return"🌍";if(/pokemon/.test(p))return"🎮";if(/menhera|doraemon|shin-chan/.test(p))return"🎨";if(/bank/.test(p))return"💳";if(/airport/.test(p))return"✈️";return"🧩"}
@@ -567,7 +573,7 @@ function findFuzzyIcon(ruleItem){
 function matchRuleIcons(){
   for(const item of state.items){
     if(item.type==="rule"){
-      item.icon=findFuzzyIcon(item);
+      item.icon=ruleIcons[basename(item.path).toLowerCase()]||findFuzzyIcon(item);
     }
   }
 }
