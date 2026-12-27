@@ -317,53 +317,26 @@ button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:520px){.github{padding:8px}.github span{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* ===== Refined visual refresh ===== */
-:root{--radius-card:20px}
-body{background:radial-gradient(780px 420px at 0% -8%,var(--bg-glow-1),transparent 68%),radial-gradient(700px 420px at 100% 3%,var(--bg-glow-2),transparent 66%),linear-gradient(180deg,rgba(255,255,255,.14),transparent 340px),var(--bg)}
-.wrap{max-width:1180px;padding-top:30px}
-.top{margin-bottom:42px;padding:0 0 18px;border-bottom:1px solid var(--line)}
-.logo{width:42px;height:42px;border-radius:14px;font-size:15px;letter-spacing:.04em}
-.brand{font-size:17px;letter-spacing:-.025em}
-.hero{position:relative;isolation:isolate;overflow:hidden;margin:0 0 24px;padding:34px;border:1px solid var(--line);border-radius:26px;background:radial-gradient(420px 220px at 92% 5%,var(--bg-glow-1),transparent 72%),linear-gradient(135deg,var(--card-solid),var(--card));box-shadow:var(--shadow-md)}
-.hero:after{content:"PT";position:absolute;z-index:-1;right:34px;top:50%;transform:translateY(-50%);font-size:clamp(100px,18vw,190px);line-height:1;font-weight:900;letter-spacing:-.09em;color:var(--accent);opacity:.055;pointer-events:none}
-.hero-kicker{display:inline-flex;align-items:center;gap:9px;margin-bottom:14px;color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.19em}
-.kicker-dot{width:7px;height:7px;border-radius:50%;background:#25b58a;box-shadow:0 0 0 4px var(--accent-soft)}
-.hero h1{font-size:clamp(34px,5.4vw,52px);margin:0 0 12px;letter-spacing:-.045em}
-.hero-gradient{background:linear-gradient(110deg,var(--accent),#7c83e8 58%,#27a58c);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{font-size:15px;max-width:43em;line-height:1.8}
-.hero-points{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
-.hero-points span{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--soft);border-radius:99px;padding:6px 11px;color:var(--muted);font-size:11px;font-weight:650}
-.hero-points i{font-style:normal;color:var(--accent);font-size:14px}
-.notice{margin:0 0 18px;padding:10px 14px;border:1px solid var(--notice-line);border-left:3px solid #e0a32e;border-radius:12px;background:var(--notice-bg);color:var(--notice-text);font-size:12px}
-.toolbar{top:8px;margin:0 -8px 12px;padding:12px 8px 14px;border-radius:16px;background:var(--toolbar);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
-.search{border-radius:12px}.filter{padding:8px 14px}.refresh{margin-left:auto}
-.section-head{margin:22px 2px 14px}.section-head h2{font-size:19px;letter-spacing:-.025em}
-#count{border:1px solid var(--line);background:var(--soft);padding:4px 10px;border-radius:99px}
-.grid{gap:16px}
-.resource{position:relative;overflow:hidden;padding:18px;border-radius:20px;background:var(--card);box-shadow:var(--shadow-sm)}
-.resource:before{content:"";position:absolute;left:0;top:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),transparent 72%);opacity:0;transition:opacity .2s}
-.resource:hover:before{opacity:1}.resource:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
-.card-main{gap:15px;align-items:center}
-.visual{width:60px;height:60px;border-radius:17px}.visual.iconset{width:60px;height:60px}.visual.iconset img{width:21px;height:21px}
-.res-title{font-size:15.5px;letter-spacing:-.015em}.desc{font-size:12px;line-height:1.65}
-.tags{gap:6px;margin-top:9px}.tag{border-radius:99px;padding:3px 9px;font-size:10px}
-.actions{gap:7px;padding-top:17px}.actions button{min-height:34px;border-radius:10px}
-.actions .primary{border-radius:11px;box-shadow:0 5px 14px var(--accent-soft)}
-.actions button:not(.primary){background:var(--soft);border-color:transparent}
-.actions button:not(.primary):hover{background:var(--accent-soft)}
-.status{margin:25px 0 12px}.footer{margin-top:34px;padding-top:22px}
-@media(min-width:760px){.hero{padding:40px 42px 34px}}
-@media(max-width:600px){
- .wrap{padding:16px 13px 42px}.top{margin-bottom:25px}
- .hero{padding:25px 20px 23px;border-radius:21px}.hero:after{right:12px;font-size:115px}
- .hero h1{font-size:34px}.hero-points{gap:6px}.hero-points span{font-size:10px;padding:5px 9px}
- .toolbar{top:4px;margin-left:-4px;margin-right:-4px;padding:9px 7px 11px;gap:7px}
- .filter{padding:7px 10px;font-size:12px}.filter b{font-size:10px}.refresh{padding:7px 10px}
- .resource{padding:15px}.actions{grid-template-columns:repeat(2,minmax(0,1fr))}
- .actions .primary,.actions .full-btn{grid-column:1/-1}
-}
-@media(prefers-reduced-motion:reduce){.resource,.resource:before{transition:none!important}}
-
+/* ===== 版面 ===== */
+body{background:radial-gradient(900px 380px at 50% -10%,var(--bg-glow-1),transparent 70%),var(--bg)}
+.wrap{max-width:1180px;padding-top:20px}
+.top{margin-bottom:28px;padding-bottom:14px}
+.hero{margin-bottom:18px}.hero h1{font-size:clamp(28px,4vw,38px);letter-spacing:-.01em;margin-bottom:6px}
+.hero p{font-size:14.5px}
+.notice{margin:0 0 10px;padding:0;border:0;background:none;box-shadow:none;color:var(--muted);font-size:12.5px}
+.toolbar{margin:0 -12px;padding:10px 12px;border:0;border-radius:0;box-shadow:none;background:var(--toolbar)}
+.search{border-radius:12px}
+@media(min-width:900px){.search-wrap{flex:1 1 260px;order:1;margin-left:auto;max-width:380px}.refresh{order:2;margin-left:0}}
+.section-head{margin:14px 2px 12px}
+.grid{gap:14px}
+.group{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:14px 2px 0;font-size:15px}
+.group:first-child{margin-top:0}.group span{color:var(--muted);font-weight:500;font-size:12.5px}.group:after{content:"";flex:1;height:1px;background:var(--line)}
+.resource{background:var(--card-solid);border-radius:18px}
+.visual{width:56px;height:56px;border-radius:14px}.card-main{align-items:flex-start}
+.strip{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;padding:10px;margin-bottom:13px;border-radius:12px;background:var(--soft)}
+.strip img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:7px}
+.actions{padding-top:14px}
+@media(max-width:600px){.wrap{padding:14px 13px 40px}.top{margin-bottom:20px}.toolbar{position:static;margin:0;padding:8px 0}.filter{padding:7px 10px;font-size:12px}.refresh{padding:7px 10px}}
 </style>
 </head>
 <body>
@@ -373,19 +346,15 @@ body{background:radial-gradient(780px 420px at 0% -8%,var(--bg-glow-1),transpare
       <div class="logo">PT</div>
       <div class="brand">Proxy Tool</div>
     </div>
-    <a class="github" href="https://github.com/stoneluka49" target="_blank" rel="noopener noreferrer" aria-label="在 GitHub 打开 stoneluka49/Proxy_Tool">
+    <a class="github" href="https://github.com/stoneluka49" target="_blank" rel="noopener noreferrer" aria-label="打开 stoneluka49 的 GitHub 主页">
       <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
       <span>GitHub 主页</span>
     </a>
   </header>
 
   <section class="hero">
-    <div class="hero-kicker"><span class="kicker-dot"></span> PERSONAL LOON RESOURCE HUB</div>
-    <h1>我的 <span class="hero-gradient">Loon</span> 资源中心</h1>
+    <h1>我的 Loon 资源中心</h1>
     <p>插件、分流规则与图标集，一站式整理与管理。仓库更新后自动同步，找到资源即可一键导入。</p>
-    <div class="hero-points">
-      <span><i>↗</i> 一键导入</span><span><i>⌕</i> 快速搜索</span><span><i>⟳</i> 自动同步</span>
-    </div>
   </section>
 
   <div class="notice" role="note">
@@ -511,15 +480,16 @@ async function fetchText(url){const controller=new AbortController();const timer
 function metaValue(text,key){const re=new RegExp("^#!"+key+"\\s*=\\s*(.+)$","im");const m=text.match(re);return m?m[1].trim().replace(/^['"]|['"]$/g,""):""}
 function convertOwnRaw(url){try{const u=new URL(url);if(u.hostname==="raw.githubusercontent.com"&&u.pathname.startsWith(`/${OWNER}/${REPO}/${BRANCH}/`)){return RESOURCE_BASE+u.pathname.split("/").slice(4).map(encodeURIComponent).join("/")}return url}catch{return url}}
 
+function cleanText(s){return String(s||"").replace(/\\n/g," ").replace(/\uF8FF\s*(?=(Maps|News|TV|Music|Weather|Siri)\b)/gi,"Apple ").replace(/[\uE000-\uF8FF]/g,"").replace(/\s+/g," ").trim()}
 async function enrichPlugin(item){
   try{
     const text=await fetchText(resourceUrl(item.path));
     const n=metaValue(text,"name"),d=metaValue(text,"desc"),a=metaValue(text,"author"),ic=metaValue(text,"icon"),tag=metaValue(text,"tag");
-    item.name=n||readableName(basename(item.path));
-    item.desc=d||"Loon 插件";
-    item.author=a;
+    item.name=cleanText(n)||readableName(basename(item.path));
+    item.desc=cleanText(d)||"Loon 插件";
+    item.author=cleanText(a.replace(/\[https?:[^\]]*\]/g,""));
     item.icon=safeImage(convertOwnRaw(ic));
-    item.tags=tag?tag.split(",").map(x=>x.trim()).filter(Boolean):[];
+    item.tags=tag?tag.split(",").map(cleanText).filter(Boolean):[];
   }catch{
     item.name=readableName(basename(item.path));
     item.desc="Loon 插件 · 点击导入使用";
@@ -548,8 +518,8 @@ async function enrichIconset(item){
         state.iconIndex.push({key,url,priority});
       }
     }
-    item.preview=icons.slice(0,4).map(x=>safeImage(x.url||x.icon||"")).filter(Boolean);
-    if(data.name&&data.name!=="IconSet")item.name=data.name;
+    item.preview=icons.slice(0,8).map(x=>safeImage(x.url||x.icon||"")).filter(Boolean);
+    if(data.name&&data.name!=="IconSet")item.name=data.name.replace(/^StoneLuka 图标库\s*-\s*/,"");
     item.desc=item.broken?"文件格式有误，Loon 可能无法导入":data.description||`${icons.length} 枚图标`;
   }catch{
     item.broken=item.broken||"读取失败";
@@ -610,7 +580,6 @@ function cardVisual(item){
     return`<div class="visual rule-icon" data-fallback="${escapeHtml(item.emoji||"📑")}"><img src="${escapeHtml(item.icon)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="const p=this.parentElement;if(p){p.classList.remove('rule-icon');p.textContent=p.dataset.fallback||'📑'}"></div>`;
   }
   if(item.type==="icon"){
-    if(item.preview?.length)return`<div class="visual iconset">${item.preview.map(u=>`<img src="${escapeHtml(u)}" alt="" loading="lazy">`).join("")}</div>`;
     return`<div class="visual">${categoryIcon(item.path)}</div>`;
   }
   return`<div class="visual">${item.type==="rule"?item.emoji||"📑":"🧩"}</div>`;
@@ -625,7 +594,10 @@ function render(){
     $("list").innerHTML=`<div class="empty">${state.items.length?"没有找到匹配的资源，换个关键词试试":"暂无资源"}</div>`;
     return;
   }
-  $("list").innerHTML=items.map(item=>{
+  const order={plugin:0,rule:1,icon:2};
+  items.sort((a,b)=>order[a.type]-order[b.type]||!!a.broken-!!b.broken);
+  $("list").innerHTML=items.map((item,i)=>{
+    const group=state.filter==="all"&&item.type!==items[i-1]?.type?`<h3 class="group">${labels[item.type]}<span>${items.filter(x=>x.type===item.type).length}</span></h3>`:"";
     const url=resourceUrl(item.path),imp=loonImport(item.type,url);
     let tags=`<span class="tag">${labels[item.type]}</span>`;
     if(item.type==="rule")tags+=`<span class="tag soft">${escapeHtml(item.tag||"规则订阅")}</span>`;
@@ -633,9 +605,10 @@ function render(){
     if(item.type==="icon")tags+=`<span class="tag soft">${(item.iconCount||0).toLocaleString()} 枚图标</span>`;
     if(item.broken)tags+=`<span class="tag bad">${escapeHtml(item.broken)}</span>`;
     if(item.type==="plugin"&&(item.tags||[]).length)tags+=(item.tags.slice(0,2).map(t=>`<span class="tag soft">${escapeHtml(t)}</span>`).join(""));
-    return`<article class="resource">
+    return group+`<article class="resource">
+      ${item.type==="icon"&&item.preview?.length?`<div class="strip">${item.preview.map(u=>`<img src="${escapeHtml(u)}" alt="" loading="lazy">`).join("")}</div>`:""}
       <div class="card-main">
-        ${cardVisual(item)}
+        ${item.type==="icon"&&item.preview?.length?"":cardVisual(item)}
         <div class="meta">
           <div class="res-title">${escapeHtml(item.name)}</div>
           <div class="desc">${escapeHtml(item.desc||"")}</div>
