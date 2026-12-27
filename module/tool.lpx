@@ -1,6 +1,6 @@
 
 #!name = 综合去广告与VIP解锁脚本集
-#!desc = 移除 MissAV 网页弹窗广告、美团/爱思助手应用内广告，并解锁 AdGuard 高级功能与 Pixiv 论坛优化。
+#!desc = 移除 MissAV 网页弹窗广告、美团/爱思助手应用内广告，与 Pixiv 论坛优化。
 #!author=chxm1023 + ddgksf2013 + stoneluka49
 #!date = 2026-10-13
 #!icon=https://proxy.stoneluka.asia/icons/apps/ad(2).png
@@ -24,8 +24,6 @@ response if ${url} ~= /^https:\/\/missav\.ws\/(?!(?:pop|build|cdn-cgi|api|img|fo
 # > PIXIV论坛@ddgksf2013
 response if ${url} ~= /^https?:\/\/oauth\.secure\.pixiv\.net\/(auth\/token)/i then script("https://proxy.stoneluka.asia/script/PIXIV/pixiv.js") with tag="pixivAds", requires_body=true
 
-# > ADguard 高级权限 --author=@chxm1023
-response if ${url} ~= /^https?:\/\/mobile-api\.adguard\.org\/api\/.+\/ios_validate_receipt\/(.*?)/i then script("https://proxy.stoneluka.asia/script/AdGuard/AdGuard.js") with tag="AdGuard", requires_body=true
 
 [MITM]
-hostname = missav.ws,mobile-api.adguard.org,list-app-m.i4.cn,oauth.secure.pixiv.net,flowplus.meituan.net
+hostname = missav.ws,list-app-m.i4.cn,oauth.secure.pixiv.net,flowplus.meituan.net
