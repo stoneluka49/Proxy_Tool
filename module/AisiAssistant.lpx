@@ -10,8 +10,8 @@
 request if ${url} ~= /^https?:\/\/list-app-m\.i4\.cn\/getopfstadinfo\.xhtml/i then reject(404)
 
 [Script]
-http-response ^https?:\/\/list-app-m\.i4\.cn\/getHotSearchList\.xhtml(\?.*)?$ script-path=https://proxy.stoneluka.asia/script/AisiAssistant/i4_search_clean.js, requires-body=true, timeout=30, tag=爱思去广告-搜索页
-http-response ^https?:\/\/list-app-m\.i4\.cn\/getAppList\.xhtml(\?.*)?$ script-path=https://proxy.stoneluka.asia/script/AisiAssistant/i4_search_clean.js, requires-body=true, timeout=30, tag=爱思去广告-精选横幅
+response if ${url} ~= /^https?:\/\/list-app-m\.i4\.cn\/getHotSearchList\.xhtml(\?.*)?$/i then script("https://proxy.stoneluka.asia/script/AisiAssistant/i4_search_clean.js") with tag="爱思去广告-搜索页", timeout=30, requires_body=true
+response if ${url} ~= /^https?:\/\/list-app-m\.i4\.cn\/getAppList\.xhtml(\?.*)?$/i then script("https://proxy.stoneluka.asia/script/AisiAssistant/i4_search_clean.js") with tag="爱思去广告-精选横幅", timeout=30, requires_body=true
 
 [MITM]
 hostname = %APPEND% list-app-m.i4.cn
