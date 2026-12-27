@@ -1,0 +1,21 @@
+
+#!name = MISSAV去广告
+#!desc = 移除 MissAV 网页弹窗广告。
+#!author=stoneluka49
+#!date = 2026-10-13
+#!icon=https://proxy.stoneluka.asia/icons/apps/ad(2).png
+
+
+[Rewrite]
+
+# MISSAV 兜底:就算弹窗逻辑没被改掉,广告跳转页也直接拦截
+request if ${url} ~= /^https:\/\/missav\.ws\/pop\?/i then reject(200)
+
+
+[Script]
+# 在视频页 <head> 后注入:让 window.open 失效,并伪装成"窗口已关闭"
+response if ${url} ~= /^https:\/\/missav\.ws\/(?!(?:pop|build|cdn-cgi|api|img|fonts|js)(?:\/|\?|$))[^?]*$/i then script("https://proxy.stoneluka.asia/script/MISSAV/response.js") with tag="MissAV去弹窗", requires_body=true
+
+
+[MITM]
+hostname = missav.ws
