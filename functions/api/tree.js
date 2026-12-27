@@ -14,11 +14,15 @@ export async function onRequestGet({ request, env, waitUntil }) {
     "User-Agent": "Proxy_Tool-pages",
     "X-GitHub-Api-Version": "2022-11-28"
   };
-  if (env.GITHUB_TOKEN) headers.Authorization = `Bearer ${env.GITHUB_TOKEN}`;
+  const token = (env.GITHUB_TOKEN || "").trim();
+  if (token) headers.Authorization = `Bearer ${token}`;
 
   try {
     const res = await fetch(API, { headers });
-    if (!res.ok) throw new Error(`GitHub ${res.status}`);
+    if (!res.ok) {
+      const body = await res.text();
+      throw new Error(`GitHub ${res.status}: ${body.slice(0, 200)}`);
+    }
     const data = await res.json();
     // 只返回页面需要的文件，几千张图片不下发
     const tree = data.tree
@@ -30,7 +34,7 @@ export async function onRequestGet({ request, env, waitUntil }) {
     waitUntil(cache.put(key, out.clone()));
     return out;
   } catch (e) {
-    return Response.json({ error: e.message }, { status: 502, headers: { "Cache-Control": "no-store" } });
+    // 不用 502：Cloudflare 会把它换成自己的错误页，看不到原因
+    return Response.json({ error: e.message, hasToken: Boolean(token) }, { status: 424, headers: { "Cache-Control": "no-store" } });
   }
 }
-
