@@ -14,4 +14,4 @@ response if ${url} ~= /^https?:\/\/list-app-m\.i4\.cn\/getHotSearchList\.xhtml(\
 response if ${url} ~= /^https?:\/\/list-app-m\.i4\.cn\/getAppList\.xhtml(\?.*)?$/i then script("https://proxy.stoneluka.asia/script/AisiAssistant/i4_search_clean.js") with tag="爱思去广告-精选横幅", timeout=30, requires_body=true
 
 [MITM]
-hostname = %APPEND% list-app-m.i4.cn
+hostname = list-app-m.i4.cn
