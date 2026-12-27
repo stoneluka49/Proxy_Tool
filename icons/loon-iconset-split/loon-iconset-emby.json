@@ -1,0 +1,10 @@
+{
+  "name": "StoneLuka 图标库 - emby",
+  "description": "emby 目录图标集",
+  "icons": [
+    {
+      "name": "emby yuchu 予初",
+      "url": "https://proxy.stoneluka.asia/icons/emby/yuchu.png"
+    }
+  ]
+}

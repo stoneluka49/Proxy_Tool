@@ -1,0 +1,138 @@
+{
+  "name": "StoneLuka 图标库 - flag",
+  "description": "flag 目录图标集",
+  "icons": [
+    {
+      "name": "AR",
+      "url": "https://proxy.stoneluka.asia/icons/flag/AR.png"
+    },
+    {
+      "name": "AU",
+      "url": "https://proxy.stoneluka.asia/icons/flag/AU.png"
+    },
+    {
+      "name": "CA",
+      "url": "https://proxy.stoneluka.asia/icons/flag/CA.png"
+    },
+    {
+      "name": "CN_01",
+      "url": "https://proxy.stoneluka.asia/icons/flag/CN_01.png"
+    },
+    {
+      "name": "CN_02",
+      "url": "https://proxy.stoneluka.asia/icons/flag/CN_02.png"
+    },
+    {
+      "name": "CN",
+      "url": "https://proxy.stoneluka.asia/icons/flag/CN.png"
+    },
+    {
+      "name": "DE",
+      "url": "https://proxy.stoneluka.asia/icons/flag/DE.png"
+    },
+    {
+      "name": "FR",
+      "url": "https://proxy.stoneluka.asia/icons/flag/FR.png"
+    },
+    {
+      "name": "HK_01",
+      "url": "https://proxy.stoneluka.asia/icons/flag/HK_01.png"
+    },
+    {
+      "name": "HK_02",
+      "url": "https://proxy.stoneluka.asia/icons/flag/HK_02.png"
+    },
+    {
+      "name": "HK_03",
+      "url": "https://proxy.stoneluka.asia/icons/flag/HK_03.png"
+    },
+    {
+      "name": "HK_04",
+      "url": "https://proxy.stoneluka.asia/icons/flag/HK_04.png"
+    },
+    {
+      "name": "IN",
+      "url": "https://proxy.stoneluka.asia/icons/flag/IN.png"
+    },
+    {
+      "name": "IT",
+      "url": "https://proxy.stoneluka.asia/icons/flag/IT.png"
+    },
+    {
+      "name": "Japan",
+      "url": "https://proxy.stoneluka.asia/icons/flag/Japan.png"
+    },
+    {
+      "name": "JP_01",
+      "url": "https://proxy.stoneluka.asia/icons/flag/JP_01.png"
+    },
+    {
+      "name": "JP_02",
+      "url": "https://proxy.stoneluka.asia/icons/flag/JP_02.png"
+    },
+    {
+      "name": "KR_01",
+      "url": "https://proxy.stoneluka.asia/icons/flag/KR_01.png"
+    },
+    {
+      "name": "KR_02",
+      "url": "https://proxy.stoneluka.asia/icons/flag/KR_02.png"
+    },
+    {
+      "name": "LU",
+      "url": "https://proxy.stoneluka.asia/icons/flag/LU.png"
+    },
+    {
+      "name": "MN",
+      "url": "https://proxy.stoneluka.asia/icons/flag/MN.png"
+    },
+    {
+      "name": "NG-Nigeria-尼日利亚",
+      "url": "https://proxy.stoneluka.asia/icons/flag/NG_01.png"
+    },
+    {
+      "name": "RU",
+      "url": "https://proxy.stoneluka.asia/icons/flag/RU.png"
+    },
+    {
+      "name": "SG_01",
+      "url": "https://proxy.stoneluka.asia/icons/flag/SG_01.png"
+    },
+    {
+      "name": "SG_02",
+      "url": "https://proxy.stoneluka.asia/icons/flag/SG_02.png"
+    },
+    {
+      "name": "SG_03",
+      "url": "https://proxy.stoneluka.asia/icons/flag/SG_03.png"
+    },
+    {
+      "name": "TR",
+      "url": "https://proxy.stoneluka.asia/icons/flag/TR.png"
+    },
+    {
+      "name": "TW_01",
+      "url": "https://proxy.stoneluka.asia/icons/flag/TW_01.png"
+    },
+    {
+      "name": "TW_02",
+      "url": "https://proxy.stoneluka.asia/icons/flag/TW_02.png"
+    },
+    {
+      "name": "UK",
+      "url": "https://proxy.stoneluka.asia/icons/flag/UK.png"
+    },
+    {
+      "name": "US_02",
+      "url": "https://proxy.stoneluka.asia/icons/flag/US_02.png"
+    },
+    {
+      "name": "US_03",
+      "url": "https://proxy.stoneluka.asia/icons/flag/US_03.png"
+    },
+    {
+      "name": "US",
+      "url": "https://proxy.stoneluka.asia/icons/flag/US.png"
+    }
+  ]
+}

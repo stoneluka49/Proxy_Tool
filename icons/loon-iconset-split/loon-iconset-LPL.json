@@ -1,0 +1,74 @@
+{
+  "name": "StoneLuka 图标库 - LPL",
+  "description": "LPL 目录图标集",
+  "icons": [
+    {
+      "name": "EDG",
+      "url": "https://proxy.stoneluka.asia/icons/LPL/EDG.png"
+    },
+    {
+      "name": "TT",
+      "url": "https://proxy.stoneluka.asia/icons/LPL/TT.png"
+    },
+    {
+      "name": "UP",
+      "url": "https://proxy.stoneluka.asia/icons/LPL/UP.png"
+    },
+    {
+      "name": "OMG",
+      "url": "https://proxy.stoneluka.asia/icons/LPL/OMG.png"
+    },
+    {
+      "name": "LGD",
+      "url": "https://proxy.stoneluka.asia/icons/LPL/LGD.png"
+    },
+    {
+      "name": "RA",
+      "url": "https://proxy.stoneluka.asia/icons/LPL/RA.png"
+    },
+    {
+      "name": "IG",
+      "url": "https://proxy.stoneluka.asia/icons/LPL/IG.png"
+    },
+    {
+      "name": "RNG",
+      "url": "https://proxy.stoneluka.asia/icons/LPL/RNG.png"
+    },
+    {
+      "name": "JDG",
+      "url": "https://proxy.stoneluka.asia/icons/LPL/JDG.png"
+    },
+    {
+      "name": "FPX",
+      "url": "https://proxy.stoneluka.asia/icons/LPL/FPX.png"
+    },
+    {
+      "name": "AL",
+      "url": "https://proxy.stoneluka.asia/icons/LPL/AL.png"
+    },
+    {
+      "name": "BLG",
+      "url": "https://proxy.stoneluka.asia/icons/LPL/BLG.png"
+    },
+    {
+      "name": "TES",
+      "url": "https://proxy.stoneluka.asia/icons/LPL/TES.png"
+    },
+    {
+      "name": "WBG",
+      "url": "https://proxy.stoneluka.asia/icons/LPL/WBG.png"
+    },
+    {
+      "name": "WE",
+      "url": "https://proxy.stoneluka.asia/icons/LPL/WE.png"
+    },
+    {
+      "name": "V5",
+      "url": "https://proxy.stoneluka.asia/icons/LPL/V5.png"
+    },
+    {
+      "name": "LNG",
+      "url": "https://proxy.stoneluka.asia/icons/LPL/LNG.png"
+    }
+  ]
+}

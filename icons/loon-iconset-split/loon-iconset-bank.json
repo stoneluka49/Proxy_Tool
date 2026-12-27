@@ -1,0 +1,74 @@
+{
+  "name": "StoneLuka 图标库 - bank",
+  "description": "bank 目录图标集",
+  "icons": [
+    {
+      "name": "农业银行",
+      "url": "https://proxy.stoneluka.asia/icons/bank/ABC.png"
+    },
+    {
+      "name": "交通银行",
+      "url": "https://proxy.stoneluka.asia/icons/bank/BC.png"
+    },
+    {
+      "name": "建设银行",
+      "url": "https://proxy.stoneluka.asia/icons/bank/CCB.png"
+    },
+    {
+      "name": "光大银行",
+      "url": "https://proxy.stoneluka.asia/icons/bank/CEB.png"
+    },
+    {
+      "name": "广发银行",
+      "url": "https://proxy.stoneluka.asia/icons/bank/CGDB.png"
+    },
+    {
+      "name": "发现生活",
+      "url": "https://proxy.stoneluka.asia/icons/bank/CGDB_1.png"
+    },
+    {
+      "name": "兴业银行",
+      "url": "https://proxy.stoneluka.asia/icons/bank/CIB.png"
+    },
+    {
+      "name": "招商银行",
+      "url": "https://proxy.stoneluka.asia/icons/bank/CMB.png"
+    },
+    {
+      "name": "民生银行",
+      "url": "https://proxy.stoneluka.asia/icons/bank/CMBC.png"
+    },
+    {
+      "name": "中信银行",
+      "url": "https://proxy.stoneluka.asia/icons/bank/CNCB.png"
+    },
+    {
+      "name": "华夏银行",
+      "url": "https://proxy.stoneluka.asia/icons/bank/HXB.png"
+    },
+    {
+      "name": "工商银行",
+      "url": "https://proxy.stoneluka.asia/icons/bank/ICBC.png"
+    },
+    {
+      "name": "买单吧",
+      "url": "https://proxy.stoneluka.asia/icons/bank/maidanba.png"
+    },
+    {
+      "name": "平安银行",
+      "url": "https://proxy.stoneluka.asia/icons/bank/PAB.png"
+    },
+    {
+      "name": "中国银行",
+      "url": "https://proxy.stoneluka.asia/icons/bank/PBC.png"
+    },
+    {
+      "name": "邮储银行",
+      "url": "https://proxy.stoneluka.asia/icons/bank/PSBC.png"
+    },
+    {
+      "name": "浦发银行",
+      "url": "https://proxy.stoneluka.asia/icons/bank/SPDB.png"
+    }
+  ]
+}

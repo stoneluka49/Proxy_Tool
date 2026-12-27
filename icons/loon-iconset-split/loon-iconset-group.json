@@ -1,0 +1,26 @@
+{
+  "name": "StoneLuka 图标库 - group",
+  "description": "group 目录图标集",
+  "icons": [
+    {
+      "name": "BetaHub",
+      "url": "https://proxy.stoneluka.asia/icons/group/BetaHub.png"
+    },
+    {
+      "name": "GetSomeCats",
+      "url": "https://proxy.stoneluka.asia/icons/group/GetSomeCats.png"
+    },
+    {
+      "name": "GetSomeFries",
+      "url": "https://proxy.stoneluka.asia/icons/group/GetSomeFries.png"
+    },
+    {
+      "name": "iBeta",
+      "url": "https://proxy.stoneluka.asia/icons/group/iBeta.png"
+    },
+    {
+      "name": "ihezu",
+      "url": "https://proxy.stoneluka.asia/icons/group/ihezu.jpeg"
+    }
+  ]
+}
