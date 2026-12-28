@@ -29,11 +29,12 @@ DOMAIN-SUFFIX,app.localhost.direct,DIRECT
 
 
 # ==================================================
-# Apple Maps
+# Apple
 # ==================================================
 
 DOMAIN-SUFFIX,apis.apple.map.fastly.net,DIRECT
 DOMAIN-SUFFIX,ls.apple.com,DIRECT
+DOMAIN,api.smoot.apple.cn,DIRECT
 
 # ==================================================
 # IP-CIDR
