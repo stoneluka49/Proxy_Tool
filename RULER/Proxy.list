@@ -61,6 +61,7 @@ DOMAIN-SUFFIX, wikipedia.org, PROXY
 DOMAIN-SUFFIX, kelee.one, PROXY
 DOMAIN-SUFFIX, nsloon.app, PROXY
 DOMAIN, proxy.stoneluka.asia, PROXY
+DOMAIN, www.nsloon.com, PROXY
 
 # ==================== 5. AV相关域名 ====================
 
