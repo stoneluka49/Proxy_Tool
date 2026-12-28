@@ -127,7 +127,7 @@ async function localTest() {
   const validD = d && d.status !== "fail" ? d : null;
 
   const statusText = proxyOk
-    ? (proxyTries === 1 ? `🟢 可用（${proxyMs} ms）` : `🟡 不稳定（重试成功，${proxyMs} ms）`)
+    ? (proxyTries === 1 ? `🟢 可用（${proxyMs}ms）` : `🟡 不稳定（重试成功，${proxyMs}ms）`)
     : `🔴 不可用（2次均失败${attemptLog.length ? `：${attemptLog.join("/")}` : ""}）`;
 
   const localNetText = localCN && localCN.ip !== "未知"
@@ -150,7 +150,7 @@ async function localTest() {
 
 const done = html => $done({
   title: "节点阻断查询",
-  htmlMessage: `<p style="text-align:center;font-family:-apple-system;font-size:15px"><br><b>${esc(name)}</b><br><br>${localHtml}${html}</p>`
+  htmlMessage: `<p style="text-align:center;font-family:-apple-system;font-size:15px;line-height:1.55"><br><b>${esc(name)}</b><br><br>${localHtml}${html}</p>`
 });
 
 // ---- Globalping 路由与拨测 ----
@@ -198,7 +198,7 @@ async function request(method, url, body) {
   }
 }
 
-async function probe(locations) {
+async function probe(locations, showAsnInLine) {
   const created = await request("post", API, {
     type: "ping",
     target: info.address,
@@ -229,21 +229,24 @@ async function probe(locations) {
     total: items.length,
     ok: items.filter(x => x.ok).length,
     lines: items.map(x => {
+      const metric = x.ok ? `${Math.round(x.avg)}ms` : "超时";
+      if (showAsnInLine) {
+        return `${x.ok ? "✅" : "❌"} ${esc(x.city)} AS${esc(x.asn || "?")} ${metric}`;
+      }
       const tag = x.carrier ? ` ${x.carrier}` : "";
-      const metric = x.ok ? `${Math.round(x.avg)} ms` : "超时";
-      return `${x.ok ? "✅" : "❌"} ${esc(x.city)}${esc(tag)} AS${esc(x.asn || "?")}　${metric}`;
+      return `${x.ok ? "✅" : "❌"} ${esc(x.city)}${esc(tag)} ${metric}`;
     })
   };
 }
 
 async function probeCN() {
   try {
-    const r = await probe([{ country: "CN", tags: ["eyeball-network"], limit: 12 }]);
+    const r = await probe([{ country: "CN", tags: ["eyeball-network"], limit: 12 }], false);
     if (r.total >= 2) return r;
   } catch (e) {
     console.log("eyeball probe fallback:", e.message);
   }
-  return probe([{ country: "CN", limit: 12 }]);
+  return probe([{ country: "CN", limit: 12 }], false);
 }
 
 function summarizeCarriers(items, localCarrier) {
@@ -291,7 +294,6 @@ function diagnose(cn, abroad) {
     return "本机到节点链路异常或疑似局部阻断";
   }
 
-  // 本机代理可用
   if (sameAllFail && abroad.ok > 0) {
     return `⚠️ ${localCarrier} 探针全超时但本机可用（疑似本地特殊路由/免阻断或探针抽样偏差）`;
   }
@@ -320,7 +322,7 @@ function diagnose(cn, abroad) {
       { country: "US", limit: 1 },
       { country: "SG", limit: 1 },
       { country: "DE", limit: 1 }
-    ]);
+    ], true);
 
     const localCarrier = normalizeCarrier(localCN && localCN.carrier);
     const sameGroup = localCarrier ? cn.items.filter(x => x.carrier === localCarrier) : [];
