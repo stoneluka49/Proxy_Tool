@@ -60,6 +60,7 @@ DOMAIN-SUFFIX,l.qq.com,REJECT
 DOMAIN-SUFFIX,ugdtimg.com,REJECT
 DOMAIN-SUFFIX,wxs.qq.com,REJECT
 DOMAIN,ylog.huya.com,REJECT
+DOMAIN,h.trace.qq.com,REJECT
 
 # 百度聚屏 / 百度广告
 DOMAIN-SUFFIX,cpro.baidu.com,REJECT
