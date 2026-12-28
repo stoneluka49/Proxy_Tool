@@ -32,25 +32,21 @@ async function localTest() {
     ms = Date.now() - start;
   }
 
-  // 按节点记录各运营商最近一次结果，换网络后再跑即可对比
-  const key = `block-check:${info.address}:${info.port}`;
-  let history = {};
-  try { history = JSON.parse($persistentStore.read(key) || "{}"); } catch (e) {}
-  if (carrier) {
-    history[carrier] = { ok, time: Date.now() };
-    $persistentStore.write(JSON.stringify(history), key);
-  }
-  const rows = Object.keys(history).map(c => {
-    const h = history[c], t = new Date(h.time);
-    return `${h.ok ? "✅" : "❌"} ${c}　${t.getMonth() + 1}/${t.getDate()} ${t.getHours()}:${String(t.getMinutes()).padStart(2, "0")}`;
-  });
-  const good = Object.keys(history).filter(c => history[c].ok);
-  let hint = "";
-  if (!carrier) hint = "未识别出运营商（Wi‑Fi/流量是否为国内网络？），本次不记录";
-  else if (ok) hint = `${carrier}网络下节点可用`;
-  else if (good.length) hint = `${good.join("、")}可用而${carrier}不通：问题很可能在${carrier}到服务器的线路上`;
-  else hint = `${carrier}下不通；换另一个运营商再查一次才能对比`;
-  localHtml = `<b>本机实测：${hint}</b><br>${rows.join("<br>")}<br><br>`;
+  // 节点可用时查出口信息；不可用时改为直连查询节点服务器地址的归属
+  let d = null;
+  const q = ok
+    ? await fetchVia("http://ip-api.com/json?lang=zh-CN", name, TEST_TIMEOUT)
+    : await fetchVia(`http://ip-api.com/json/${encodeURIComponent(info.address || "")}?lang=zh-CN`, "DIRECT", TEST_TIMEOUT);
+  try { d = JSON.parse(q.body); } catch (e) {}
+  if (d && d.status === "fail") d = null;
+
+  const status = ok
+    ? (tries === 1 ? `🟢 可用（${ms} ms）` : "🟡 不稳定（重试才成功）")
+    : "🔴 不可用（两次均失败）";
+  const net = me ? `✅ 正常${carrier ? "（" + carrier + "）" : ""}` : (ok ? "⚠️ 直连检测失败" : "❌ 可能异常");
+  const show = v => esc(v || "未获取到");
+  const note = !ok && d ? "（服务器）" : "";
+  localHtml = `<b>本机实测</b><br>节点代理：${status}<br>节点 IP${note}：${show(d && d.query)}<br>节点位置：${show(d && [d.country, d.regionName, d.city].filter(Boolean).join(" "))}<br>ISP：${show(d && d.isp)}<br>本机网络：${net}<br><br>`;
 }
 
 const done = html => $done({ title: "节点阻断查询", htmlMessage:
@@ -150,18 +146,7 @@ async function probe(locations) {
   if (!info.address || !info.port) return done("未取得节点地址/端口。<br>请在节点上长按运行，并更新 Loon。");
   await localTest();
   const udp = /hysteria|tuic|wireguard/i.test(String(info.type || ""));
-  const proxy = ok
-    ? (tries === 1 ? `🟢 节点可用（${ms} ms）` : "🟡 节点不稳定：第一次超时，重试才成功")
-    : "🔴 节点不可用：代理实测两次均失败";
-  let exit = "";
-  if (ok) {
-    const r = await fetchVia("http://ip-api.com/json?lang=zh-CN", name, TEST_TIMEOUT);
-    try {
-      const d = JSON.parse(r.body);
-      exit = `出口：${esc(d.query)}　${esc(d.country)} ${esc(d.city)}<br>${esc(d.isp)}<br>`;
-    } catch (e) {}
-  }
-  const show = (reason, detail) => done(`<b>${proxy}</b><br>${exit}${reason ? "<br>" + reason : ""}<br><br>${detail || ""}`);
+  const show = (reason, detail) => done(`${reason ? reason + "<br><br>" : ""}${detail || ""}`);
   if (udp) return show("UDP 协议不做 TCP 拨测，只看代理实测");
 
   try {
@@ -175,7 +160,7 @@ async function probe(locations) {
     else if (!ok) {
       if (!cn.ok && !abroad.ok) reason = "原因推测：服务器宕机、端口未开或防火墙拦截";
       else if (!cn.ok) reason = "原因推测：IP 或端口在大陆方向被阻断";
-      else reason = "端口能连上但代理不通：可能是协议被干扰、节点参数错误、证书过期或服务端异常";
+      else reason = "端口能连上但代理不通：可能是协议被GFW干扰";
     } else if (!cn.ok) reason = "大陆探针均超时，但你当前网络可用";
     show(reason, `TCP 端口拨测（不代表节点可用）<br>${byCarrier(cn.items)}<br><br>大陆 ${cn.ok}/${cn.total}<br>${cn.lines.join("<br>")}<br><br>海外 ${abroad.ok}/${abroad.total}<br>${abroad.lines.join("<br>")}`);
   } catch (e) {
