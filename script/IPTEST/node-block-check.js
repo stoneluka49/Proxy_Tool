@@ -269,7 +269,6 @@ function diagnose(cn, abroad) {
   const sameReliable = sameCount >= 2;
   const sameAllFail = sameReliable && sameOk === 0;
   const otherAnyOk = otherGroup.some(x => x.ok);
-  const otherAllFail = otherGroup.length > 0 && otherGroup.every(x => !x.ok);
 
   if (!proxyOk) {
     if (cn.ok === 0 && abroad.ok === 0) {
