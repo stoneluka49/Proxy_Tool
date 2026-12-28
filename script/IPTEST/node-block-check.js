@@ -160,7 +160,7 @@ async function probe(locations) {
     else if (!ok) {
       if (!cn.ok && !abroad.ok) reason = "原因推测：服务器宕机、端口未开或防火墙拦截";
       else if (!cn.ok) reason = "原因推测：IP 或端口在大陆方向被阻断";
-      else reason = "端口能连上但代理不通：可能是协议被干扰、节点参数错误、证书过期或服务端异常";
+      else reason = "端口能连上但代理不通：可能是被当前运营商GFW阻断";
     } else if (!cn.ok) reason = "大陆探针均超时，但你当前网络可用";
     show(reason, `TCP 端口拨测（不代表节点可用）<br>${byCarrier(cn.items)}<br><br>大陆 ${cn.ok}/${cn.total}<br>${cn.lines.join("<br>")}<br><br>海外 ${abroad.ok}/${abroad.total}<br>${abroad.lines.join("<br>")}`);
   } catch (e) {
