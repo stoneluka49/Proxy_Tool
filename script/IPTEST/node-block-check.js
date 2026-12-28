@@ -267,7 +267,7 @@ function diagnose(cn, abroad) {
   if (abroad.ok === 0) return "大陆可连但海外全超时，服务器可能限制了来源地区";
   if (cn.ok === 0) return "疑似被墙：大陆全部超时，海外可达";
   if (reliable && sameOk === 0 && otherOk) return `疑似被${carrier}单独阻断：${carrier}全超时，其他运营商可达`;
-  if (reliable && sameOk > 0) return "端口能连但代理失败：优先检查节点参数、证书和服务端，也可能是协议被干扰";
+  if (reliable && sameOk > 0) return "端口能连但代理失败：当前运营商链路被干扰";
   return "本机代理不通，同运营商样本不足，换个网络复查";
 }
 
