@@ -1,16 +1,14 @@
 #!name=GitHub429错误
-#!desc=设置Accept-Language避免429错误
+#!desc=仅对 usercontent 资源设置 Accept-Language，降低对共享代理的影响
 #!openUrl=https://apps.apple.com/app/id1477376905
 #!homepage=https://github.com/chaoscard/proxyrules
 #!author=chaoscard[https://github.com/chaoscard]
 #!tag=功能增强
 #!icon=https://proxy.stoneluka.asia/icons/apps/github_02.png
-#!date=2026-04-12
+#!date=2026-12-28
 
 [Rewrite]
-# 设置Accept-Language避免429错误
-request if ${url} ~= /^https:\/\/github\.com\//i then request.header.set("Accept-Language", "en-us")
 request if ${url} ~= /^https:\/\/.*\.githubusercontent\.com\//i then request.header.set("Accept-Language", "en-us")
 
 [Mitm]
-hostname = github.com, *.githubusercontent.com
+hostname = *.githubusercontent.com
