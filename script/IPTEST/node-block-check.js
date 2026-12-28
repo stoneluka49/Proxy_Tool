@@ -119,6 +119,33 @@ function byCarrier(items) {
   }).join("<br>");
 }
 
+// 节点的 SNI 与服务器地址不同且脚本取不到时，在这里手动填：{ "节点名": "sni.example.com" }
+const SNI_OVERRIDE = {};
+const sni = SNI_OVERRIDE[name] || info.sni || info.tlsName || info["tls-name"] || info.peer || info.host || info.address;
+
+// 用同一批探针（复用 TCP 测量 ID）向节点端口发 HTTPS 请求
+async function httpProbe(tcpId) {
+  const { id } = await request("post", API, {
+    type: "http", target: info.address, locations: tcpId,
+    measurementOptions: { protocol: "HTTPS", port: Number(info.port), request: { method: "HEAD", path: "/", host: sni } }
+  });
+  let res;
+  for (let i = 0; i < 12; i++) {
+    await sleep(1500);
+    res = await request("get", `${API}/${id}`);
+    if (res.status !== "in-progress") break;
+  }
+  const list = (res.results || []).filter(x => x.result.status !== "in-progress" && x.result.status !== "offline");
+  const good = x => x.result.status === "finished" && !!x.result.statusCode;
+  return {
+    total: list.length,
+    ok: list.filter(good).length,
+    lines: list.map(x => `${good(x) ? "✅" : "❌"} ${esc(x.probe.city)} AS${x.probe.asn}　${good(x)
+      ? "HTTP " + x.result.statusCode
+      : esc(String(x.result.rawOutput || "无响应").split("\n")[0].slice(0, 40))}`)
+  };
+}
+
 async function probe(locations) {
   const { id } = await request("post", API, {
     type: "ping", target: info.address, locations,
@@ -132,6 +159,7 @@ async function probe(locations) {
   }
   const list = (res.results || []).filter(x => x.result.status === "finished" && x.result.stats && x.result.stats.total > 0);
   return {
+    id,
     items: list.map(x => ({ carrier: carrierOf(x.probe), ok: x.result.stats.rcv > 0 })),
     total: list.length,
     ok: list.filter(x => x.result.stats.rcv > 0).length,
@@ -154,15 +182,27 @@ async function probe(locations) {
       probeCN(),
       probe([{ country: "JP", limit: 1 }, { country: "US", limit: 1 }, { country: "SG", limit: 1 }, { country: "DE", limit: 1 }])
     ]);
+    // TLS 类节点再做 HTTPS 请求测试
+    let web = null, webHtml = "";
+    if (/trojan|vless|vmess|anytls|https|naive/i.test(String(info.type || ""))) {
+      try {
+        const [c, a] = await Promise.all([httpProbe(cn.id), httpProbe(abroad.id)]);
+        web = { cn: c, abroad: a };
+        webHtml = `<br><br>HTTPS 请求（SNI：${esc(sni)}）<br>大陆 ${c.ok}/${c.total}<br>${c.lines.join("<br>")}<br><br>海外 ${a.ok}/${a.total}<br>${a.lines.join("<br>")}`;
+      } catch (e) {
+        webHtml = `<br><br>HTTPS 请求测试失败：${esc(e.message)}`;
+      }
+    }
     // 代理实测决定能不能用；TCP 拨测只用来分析原因
     let reason = "";
     if (!cn.total || !abroad.total) reason = "探针数据不足，无法分析原因";
     else if (!ok) {
       if (!cn.ok && !abroad.ok) reason = "原因推测：服务器宕机、端口未开或防火墙拦截";
       else if (!cn.ok) reason = "原因推测：IP 或端口在大陆方向被阻断";
-      else reason = "端口能连上但代理不通：可能是协议被GFW干扰";
+      else if (web && web.abroad.ok && web.cn.total && !web.cn.ok) reason = "原因推测：TCP 能通，但大陆的 HTTPS 请求全部失败，疑似 TLS / SNI 干扰";
+      else reason = "端口能连上但代理不通：可能是协议被干扰、节点参数错误、证书过期或服务端异常";
     } else if (!cn.ok) reason = "大陆探针均超时，但你当前网络可用";
-    show(reason, `TCP 端口拨测（不代表节点可用）<br>${byCarrier(cn.items)}<br><br>大陆 ${cn.ok}/${cn.total}<br>${cn.lines.join("<br>")}<br><br>海外 ${abroad.ok}/${abroad.total}<br>${abroad.lines.join("<br>")}`);
+    show(reason, `TCP 端口拨测（不代表节点可用）<br>${byCarrier(cn.items)}<br><br>大陆 ${cn.ok}/${cn.total}<br>${cn.lines.join("<br>")}<br><br>海外 ${abroad.ok}/${abroad.total}<br>${abroad.lines.join("<br>")}${webHtml}`);
   } catch (e) {
     show(`TCP 拨测失败：${esc(e.message)}`);
   }
