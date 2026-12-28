@@ -11,17 +11,26 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 // ---- 本机当前网络实测 ----
 let localHtml = "";
-function fetchVia(url, via) {
-  return new Promise(resolve => $httpClient.get({ url, node: via, timeout: 8000 },
+// 与 Loon 配置 [General] 里的 proxy-test-url、test-timeout 保持一致，结果才可比
+const TEST_URL = "http://www.gstatic.com/generate_204";
+const TEST_TIMEOUT = 5000;
+let ok = false, ms = 0, tries = 0;
+
+function fetchVia(url, via, timeout) {
+  return new Promise(resolve => $httpClient.get({ url, node: via, timeout: timeout || 8000 },
     (err, resp, data) => resolve(err ? null : { status: resp.status, body: String(data || "") })));
 }
 
 async function localTest() {
   const me = await fetchVia("http://myip.ipip.net", "DIRECT");
   const carrier = me && (me.body.match(/移动|联通|电信|广电|铁通/) || [])[0];
-  const isOk = r => !!r && r.status === 204;
-  let ok = isOk(await fetchVia("http://www.gstatic.com/generate_204", name));
-  if (!ok) ok = isOk(await fetchVia("http://cp.cloudflare.com/generate_204", name));
+  while (!ok && tries < 2) {
+    tries++;
+    const start = Date.now();
+    const r = await fetchVia(TEST_URL, name, TEST_TIMEOUT);
+    ok = !!r && r.status === 204;
+    ms = Date.now() - start;
+  }
 
   // 按节点记录各运营商最近一次结果，换网络后再跑即可对比
   const key = `block-check:${info.address}:${info.port}`;
@@ -88,6 +97,32 @@ async function request(method, url, body) {
   }
 }
 
+// 按 ASN / 网络名识别三大运营商
+function carrierOf(p) {
+  const n = String(p.network || "").toLowerCase();
+  if ([4134, 4809, 4811, 4812, 23724].includes(p.asn) || /chinanet|telecom/.test(n)) return "电信";
+  if ([4837, 9929, 4808, 17621, 17816].includes(p.asn) || /unicom/.test(n)) return "联通";
+  if ([9808, 56040, 56041, 56042, 56044, 56046, 56047, 56048, 24400, 24444, 24445].includes(p.asn) || /mobile/.test(n)) return "移动";
+  return null;
+}
+
+// 优先用家庭宽带探针，没有时退回任意大陆探针
+async function probeCN() {
+  try {
+    const r = await probe([{ country: "CN", tags: ["eyeball-network"], limit: 12 }]);
+    if (r.total) return r;
+  } catch (e) { console.log(e.message); }
+  return probe([{ country: "CN", limit: 12 }]);
+}
+
+function byCarrier(items) {
+  return ["电信", "联通", "移动"].map(c => {
+    const g = items.filter(x => x.carrier === c);
+    const ok = g.filter(x => x.ok).length;
+    return g.length ? `${ok ? "✅" : "❌"} ${c} ${ok}/${g.length}` : `⚪️ ${c} 无探针`;
+  }).join("<br>");
+}
+
 async function probe(locations) {
   const { id } = await request("post", API, {
     type: "ping", target: info.address, locations,
@@ -101,6 +136,7 @@ async function probe(locations) {
   }
   const list = (res.results || []).filter(x => x.result.status === "finished" && x.result.stats && x.result.stats.total > 0);
   return {
+    items: list.map(x => ({ carrier: carrierOf(x.probe), ok: x.result.stats.rcv > 0 })),
     total: list.length,
     ok: list.filter(x => x.result.stats.rcv > 0).length,
     lines: list.map(x => {
@@ -113,22 +149,36 @@ async function probe(locations) {
 (async () => {
   if (!info.address || !info.port) return done("未取得节点地址/端口。<br>请在节点上长按运行，并更新 Loon。");
   await localTest();
-  const type = String(info.type || "");
-  if (/hysteria|tuic|wireguard/i.test(type)) return done(`${esc(type)} 走 UDP，TCP 拨测无法判断是否阻断。`);
+  const udp = /hysteria|tuic|wireguard/i.test(String(info.type || ""));
+  const proxy = ok
+    ? (tries === 1 ? `🟢 节点可用（${ms} ms）` : "🟡 节点不稳定：第一次超时，重试才成功")
+    : "🔴 节点不可用：代理实测两次均失败";
+  let exit = "";
+  if (ok) {
+    const r = await fetchVia("http://ip-api.com/json?lang=zh-CN", name, TEST_TIMEOUT);
+    try {
+      const d = JSON.parse(r.body);
+      exit = `出口：${esc(d.query)}　${esc(d.country)} ${esc(d.city)}<br>${esc(d.isp)}<br>`;
+    } catch (e) {}
+  }
+  const show = (reason, detail) => done(`<b>${proxy}</b><br>${exit}${reason ? "<br>" + reason : ""}<br><br>${detail || ""}`);
+  if (udp) return show("UDP 协议不做 TCP 拨测，只看代理实测");
+
   try {
     const [cn, abroad] = await Promise.all([
-      probe([{ country: "CN", limit: 6 }]),
+      probeCN(),
       probe([{ country: "JP", limit: 1 }, { country: "US", limit: 1 }, { country: "SG", limit: 1 }, { country: "DE", limit: 1 }])
     ]);
-    let verdict;
-    if (!cn.total || !abroad.total) verdict = "⚪️ 探针数据不足，无法判断";
-    else if (cn.ok === 0 && abroad.ok === 0) verdict = "⚫️ 国内外都不通：服务器宕机、端口未开或防火墙拦截";
-    else if (cn.ok === 0) verdict = "🔴 疑似被阻断：海外可达，大陆全部超时";
-    else if (abroad.ok > 0 && cn.ok / cn.total < 0.5) verdict = "🟡 部分地区/运营商不通";
-    else if (abroad.ok === 0) verdict = "🟡 大陆可达、海外不通（可能限制了来源地区）";
-    else verdict = "🟢 未发现 TCP 阻断";
-    done(`<b>${verdict}</b><br><br>大陆 ${cn.ok}/${cn.total}<br>${cn.lines.join("<br>")}<br><br>海外 ${abroad.ok}/${abroad.total}<br>${abroad.lines.join("<br>")}`);
+    // 代理实测决定能不能用；TCP 拨测只用来分析原因
+    let reason = "";
+    if (!cn.total || !abroad.total) reason = "探针数据不足，无法分析原因";
+    else if (!ok) {
+      if (!cn.ok && !abroad.ok) reason = "原因推测：服务器宕机、端口未开或防火墙拦截";
+      else if (!cn.ok) reason = "原因推测：IP 或端口在大陆方向被阻断";
+      else reason = "端口能连上但代理不通：可能是协议被干扰、节点参数错误、证书过期或服务端异常";
+    } else if (!cn.ok) reason = "大陆探针均超时，但你当前网络可用";
+    show(reason, `TCP 端口拨测（不代表节点可用）<br>${byCarrier(cn.items)}<br><br>大陆 ${cn.ok}/${cn.total}<br>${cn.lines.join("<br>")}<br><br>海外 ${abroad.ok}/${abroad.total}<br>${abroad.lines.join("<br>")}`);
   } catch (e) {
-    done(`查询失败：${esc(e.message)}`);
+    show(`TCP 拨测失败：${esc(e.message)}`);
   }
 })();
