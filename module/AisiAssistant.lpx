@@ -7,7 +7,7 @@
 [Rewrite]
 
 # > 爱思助手
-request if ${url} ~= /^https?:\/\/list-app-m\.i4\.cn\/getopfstadinfo\.xhtml/i then reject(404)
+request if ${url} ~= /^https?:\/\/list-app-m\.i4\.cn\/getopfstadinfo\.xhtml/i then reject_dict(200)
 
 [Script]
 response if ${url} ~= /^https?:\/\/list-app-m\.i4\.cn\/getHotSearchList\.xhtml(\?.*)?$/i then script("https://proxy.stoneluka.asia/script/AisiAssistant/i4_search_clean.js") with tag="爱思去广告-搜索页", timeout=30, requires_body=true
