@@ -1,1 +1,19 @@
+#!name = 12306 去广告
+#!desc = 移除 12306 开屏广告及首页顶部广告，屏蔽广告监测请求
+#!author=RuCu6
+#!date = 2026-12-25
+#!icon=https://proxy.stoneluka.asia/icons/apps/12306_2.png
 
+[Rewrite]
+# 广告曝光/监测请求
+request if ${url} ~= /^https?:\/\/ad\.12306\.cn\/ad\/mon\/mzc(?:\?.*)?/i then reject(404)
+
+[Script]
+# 开屏 0007、首页广告位 G0054 / 0075：按请求 placementNo 返回空广告物料
+response if ${url} ~= /^https:\/\/ad\.12306\.cn\/ad\/ser\/getAdList$/i then script("https://proxy.stoneluka.asia/script/12306/12306_noads.js") with tag="12306开屏及首页去广告", timeout=10, requires_body=true
+
+# 12306 网关响应头处理：沿用 RuCu6 header.js
+response if ${url} ~= /^https:\/\/mobile\.12306\.cn\/otsmobile\/app\/mgs\/mgw\.htm$/i then script("https://proxy.stoneluka.asia/script/12306/header.js") with tag="12306网关响应头", timeout=10
+
+[MITM]
+hostname =  ad.12306.cn, mobile.12306.cn
