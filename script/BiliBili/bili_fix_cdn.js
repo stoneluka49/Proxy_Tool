@@ -34,7 +34,7 @@ const TAG = "[BiliNoMCDN] ";
 const BLOCK_OS = ["mcdn", "302ppio", "bcache"]; // 要剔除的节点 os 值; 不想过滤 bcache 就删掉它
 // 【v5 借鉴 bilibiliEx】按域名判定为 PCDN 的节点: upos-sz-mirror14b.bilivideo.com、*.mountaintoys.cn (/v1/resource/ 形式)
 const BLOCK_HOSTS = ["upos-sz-mirror14b.bilivideo.com", ".mountaintoys.cn"];
-const KEEP_OFFICIAL_IP_NODES = true;   // true: 保留 os 不在 BLOCK_OS 里的 IP 直连官方节点
+const KEEP_OFFICIAL_IP_NODES = false;   // true: 保留 os 不在 BLOCK_OS 里的 IP 直连官方节点
                                        // false: 只要有 upos-*.bilivideo.com 域名候选就只用域名; 某条轨道一个域名都没有时, 见下面两个选项
 // 【v4】KEEP_OFFICIAL_IP_NODES = false 且某条轨道没有任何 upos 域名候选 (信息流预加载里很常见, 只给 IP:8000) 时:
 const DROP_PRELOAD_IF_NO_DOMAIN = true; // true: 直接去掉这个视频的 player_preload, 让 App 播放时再向 PlayViewUnite 要地址 (那里通常有域名)
