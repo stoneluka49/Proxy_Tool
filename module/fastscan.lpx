@@ -1,6 +1,8 @@
 #!name=快捷搜索
 #!desc=指令快捷搜索,适用于LOON
 #!author=bai1zi
+#!tag = 功能增强
+#!date = 2026-12-30
 #!icon=https://proxy.stoneluka.asia/icons/apps/Safari.png
 
 [Rewrite]
