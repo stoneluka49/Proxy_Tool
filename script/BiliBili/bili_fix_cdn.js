@@ -15,24 +15,26 @@
  *   os=bcache  -- 自建缓存/边缘节点 (IP 直连), 是否过滤由 BLOCK_OS 决定
  *
  * 做法: 每条轨道把 base_url + backup_url 合并, 剔除 PCDN, 剩下的按
- *       "upos 域名(按 PREFER_HOSTS) > 官方 IP 节点(可关闭） > 改写后的华为云节点" 排序,
+ *       "upos 域名(按 PREFER_HOSTS) > 官方 IP 节点 > 改写后的华为云节点" 排序,
  *       第一个作 base_url, 其余作 backup_url。
  *       某条轨道如果全是 PCDN (没有官方地址可替换), 保持原样, 避免该轨道无法播放。
  *
- * 【v2 新增】易 302 节点处理 ( mirrorhw / mirrorhwo1 / estghw ):
+ * 【v2 新增】易 302 节点处理 (抓包 428: mirrorhw / mirrorhwo1 / estghw 共 58 次请求 0 次成功):
  *   这几个华为云域名会 302 到 *.yirujs.com; 经 Loon 改写 Location 或 url.replace 后, 后续请求全部 400,
+ *   同一条音频轨 20 秒内重试 63 次、PlayViewUnite 被重复请求 10 次, 表现为长时间没声音/卡住。
  *   现在在播放地址下发阶段就把这些地址的主机换成 REWRITE_TO_HOST (http, 不经过 302), 并排在其它官方节点之后,
  *   这样 App 第一次请求就直连, 完全不依赖 Loon 去改 302。
  * 出错一律原样放行。
  *
  * 需要: JSON 接口用普通模式; gRPC 接口必须 binary-body-mode=true (见插件)。
  */
-
 const TAG = "[BiliNoMCDN] ";
 
 // ===== 可自行修改 =====
 const BLOCK_OS = ["mcdn", "302ppio", "bcache"]; // 要剔除的节点 os 值; 不想过滤 bcache 就删掉它
-const KEEP_OFFICIAL_IP_NODES = false;   // true: 保留 os 不在 BLOCK_OS 里的 IP 直连官方节点
+// 【v5 借鉴 bilibiliEx】按域名判定为 PCDN 的节点: upos-sz-mirror14b.bilivideo.com、*.mountaintoys.cn (/v1/resource/ 形式)
+const BLOCK_HOSTS = ["upos-sz-mirror14b.bilivideo.com", ".mountaintoys.cn"];
+const KEEP_OFFICIAL_IP_NODES = true;   // true: 保留 os 不在 BLOCK_OS 里的 IP 直连官方节点
                                        // false: 只要有 upos-*.bilivideo.com 域名候选就只用域名; 某条轨道一个域名都没有时, 见下面两个选项
 // 【v4】KEEP_OFFICIAL_IP_NODES = false 且某条轨道没有任何 upos 域名候选 (信息流预加载里很常见, 只给 IP:8000) 时:
 const DROP_PRELOAD_IF_NO_DOMAIN = true; // true: 直接去掉这个视频的 player_preload, 让 App 播放时再向 PlayViewUnite 要地址 (那里通常有域名)
@@ -50,6 +52,11 @@ const FORCE_HTTP = true;               // 改写后用 http (不依赖 MITM/HTTP
 
 function osOf(u) { const m = /[?&]os=([^&]*)/i.exec(u); return m ? m[1].toLowerCase() : ""; }
 function isPcdn(u) {
+  const hostPart = (/^https?:\/\/([^\/]+)/i.exec(u) || [, ""])[1].toLowerCase();
+  for (let i = 0; i < BLOCK_HOSTS.length; i++) {
+    const h = BLOCK_HOSTS[i];
+    if (h.charAt(0) === "." ? hostPart.indexOf(h, hostPart.length - h.length) >= 0 : hostPart === h) return true;
+  }
   const os = osOf(u);
   if (os && BLOCK_OS.indexOf(os) >= 0) return true;
   if (BLOCK_OS.indexOf("mcdn") >= 0 && (/[?&]mcdnid=/i.test(u) || /\.mcdn\./i.test(u) || /^https?:\/\/[\d.]+:4480\//i.test(u))) return true;
