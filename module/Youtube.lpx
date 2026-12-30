@@ -1,6 +1,8 @@
 #!name=YouTube去广告
 #!desc=基于稳定版，额外去除首页Shorts/去除首页shorts区块/去除首页upload区块/去除视频播内嵌购推荐卡/blockGames/blockStore
-#!author=DivineEngine + app2smile + Maasea + ddgksf2013 + Aioneas + Oneasai + ZenmoFeiShi + gholts + stoneluka49
+#!author = TG@Stoneluka
+#!开源库= DivineEngine + app2smile + Maasea + ddgksf2013 + Aioneas + Oneasai + ZenmoFeiShi + gholts
+#!tag = APP去广告
 #!date = 2026-11-22
 #!icon=https://proxy.stoneluka.asia/icons/apps/YouTube_01.png
 
