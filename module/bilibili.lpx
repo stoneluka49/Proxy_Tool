@@ -1,7 +1,8 @@
 #!name = 哔哩哔哩 𝕏
 #!desc = 过滤国际版BILIBILI广告、扫码登录原生签名修复、1080P高码率画质解锁、Bilibili国际版-分区修复(针对国际版BILIBILI 3.20.1 版本）
 #!date = 2026-12-30
-#!author = TomCatXue + ddgksf2013 + bm7 + kokoryh + nekosayax + stoneluka49
+#!author = TG@Stoneluka
+#!开源库= TomCatXue + ddgksf2013 + bm7 + kokoryh + nekosayax
 #!icon=https://proxy.stoneluka.asia/icons/apps/BiliBili.png
 #!tag = 功能增强
 
